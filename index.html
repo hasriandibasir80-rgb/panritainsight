@@ -1,281 +1,140 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabloid IPMI Panrita | Kabar Lembaga, Karya & Kegiatan</title>
-  <meta name="description" content="Tabloid digital IPMI Panrita - berita lembaga, karya anggota, opini, dan galeri kegiatan." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabloid Panrita Insight | Mencerahkan Pikiran, Menginspirasi Perubahan</title>
+<meta name="description" content="Tabloid Panrita Insight — berita nasional, Sulawesi Insight, pendidikan, ekonomi UMKM, teknologi & AI, budaya, opini, tokoh inspiratif. Akurat, berimbang, edukatif.">
+<meta name="keywords" content="berita Sulawesi Selatan, media pendidikan Indonesia, literasi digital, teknologi AI Indonesia, ekonomi UMKM, budaya Bugis Makassar, opini pendidikan, informasi nasional">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tabloid Panrita Insight">
+<meta property="og:description" content="Mencerahkan Pikiran, Menginspirasi Perubahan. Dari Sulawesi untuk Indonesia.">
+<meta property="og:image" content="images/logo-panrita.png">
+<link rel="canonical" href="https://hasriandibasir80-rgb.github.io/panritainsight/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"Tabloid Panrita Insight","slogan":"Mencerahkan Pikiran, Menginspirasi Perubahan","areaServed":"Indonesia"}</script>
 </head>
 <body>
-  <!-- ===== TOPBAR ===== -->
-  <div class="topbar">
-    <p>IPMI PANRITA &bull; Tabloid Lembaga</p>
-    <p id="tanggalHariIni"></p>
+<a class="skip" href="#konten">Lewati ke konten utama</a>
+
+<!-- TOPBAR -->
+<div class="topbar"><p><span id="tanggalHariIni"></span> &bull; Sulawesi Selatan, Indonesia</p><p><a href="#tentang">Tentang Kami</a> &bull; <a href="#redaksi">Redaksi</a> &bull; <a href="#iklan">Iklan &amp; Kerjasama</a></p></div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="#beranda" aria-label="Tabloid Panrita Insight">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 72 72" role="img" aria-label="Logo Panrita Insight"><circle cx="36" cy="36" r="34" fill="#083D77"/><path d="M18 48 L36 24 L54 48 Q36 58 18 48Z" fill="#D4AF37"/><path d="M18 48 Q36 58 54 48" fill="none" stroke="#fff" stroke-width="2"/><path d="M36 18 L36 30" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="14" r="3.5" fill="#D4AF37"/></svg>
+      </span>
+      <span><small>TABLOID</small><strong>Panrita <em>Insight</em></strong><span class="tagline">Mencerahkan Pikiran, Menginspirasi Perubahan</span></span>
+    </a>
+    <div class="cuaca"><span>Cuaca Hari Ini</span><strong id="cuacaTeks">Cerah Berawan &bull; 31&deg;C</strong><small>Sulawesi Selatan</small></div>
   </div>
-
-  <!-- ===== HEADER / MASTHEAD ===== -->
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="logo-mark" aria-hidden="true">IP</div>
-      <div>
-        <p class="kicker">TABLOID DIGITAL LEMBAGA</p>
-        <h1>Panrita</h1>
-        <p class="tagline">Kabar Lembaga &bull; Karya Anggota &bull; Cerita Kita</p>
-      </div>
-      <div class="edisi">
-        <span>EDISI</span>
-        <strong>Desember 2026</strong>
-        <small>Terbit setiap bulan</small>
-      </div>
+  <nav class="nav" aria-label="Menu utama">
+    <button class="nav-toggle" id="navToggle" aria-label="Buka menu">&#9776; Menu</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#beranda" class="active">Beranda</a><a href="#berita">Nasional</a><a href="#berita" data-nav-kategori="sulawesi">Sulawesi Insight</a><a href="#berita" data-nav-kategori="pendidikan">Pendidikan</a><a href="#berita" data-nav-kategori="ekonomi">Ekonomi &amp; UMKM</a><a href="#berita" data-nav-kategori="teknologi">Teknologi &amp; AI</a><a href="#berita" data-nav-kategori="pemerintahan">Pemerintahan</a><a href="#berita" data-nav-kategori="budaya">Budaya</a><a href="#berita" data-nav-kategori="opini">Opini</a><a href="#berita" data-nav-kategori="tokoh">Tokoh Inspiratif</a><a href="#berita" data-nav-kategori="kesehatan">Kesehatan</a><a href="#berita" data-nav-kategori="gaya-hidup">Gaya Hidup</a><a href="#video">Video</a><a href="#infografis">Infografis</a><a href="#tentang">Tentang Kami</a><a href="#kontak">Kontak</a>
     </div>
+    <form class="search" id="searchForm"><input type="search" id="searchInput" placeholder="Cari berita, tokoh, opini..." aria-label="Cari berita"><button type="submit">Cari</button></form>
+  </nav>
+</header>
 
-    <nav class="nav">
-      <button class="nav-toggle" id="navToggle" aria-label="Buka menu">&#9776;</button>
-      <div class="nav-links" id="navLinks">
-        <a href="#beranda" class="active">Beranda</a>
-        <a href="#berita">Berita</a>
-        <a href="#karya">Karya</a>
-        <a href="#opini">Opini</a>
-        <a href="#galeri">Galeri</a>
-        <a href="#profil">Profil</a>
-      </div>
-      <form class="search" id="searchForm">
-        <input type="search" id="searchInput" placeholder="Cari berita / karya..." aria-label="Cari" />
-        <button type="submit">Cari</button>
-      </form>
-    </nav>
-  </header>
+<!-- BREAKING NEWS -->
+<div class="breaking"><strong>BREAKING</strong><div class="ticker"><span id="tickerTeks"></span></div><button id="adminBtn" class="admin-btn" type="button">Panel Redaksi</button></div>
 
-  <main>
-    <!-- ===== BERANDA / HEADLINE ===== -->
-    <section id="beranda" class="hero">
-      <article class="hero-main">
-        <span class="badge">BERITA UTAMA</span>
-        <h2>IPMI Panrita Gelar Kegiatan Kebersamaan dan Pembinaan Anggota</h2>
-        <p class="meta">Oleh Redaksi Tabloid Panrita &bull; 2 Desember 2026 &bull; 3 menit baca</p>
-        <p class="lead">Suasana kebersamaan terasa kuat. Anggota mengikuti kegiatan dengan semangat, saling mengenal, dan belajar bersama.</p>
-        <p>Ganti paragraf ini dengan berita utama lembagamu. Tulis apa kegiatannya, siapa yang terlibat, dan apa pesan yang ingin disampaikan kepada anggota dan pembaca.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#berita">Baca Berita Lainnya</a>
-          <a class="btn btn-ghost" href="#karya">Lihat Karya Anggota</a>
+<main id="konten">
+  <!-- HERO -->
+  <section id="beranda" class="hero">
+    <article class="hero-main" id="heroUtama">
+      <span class="badge">HEADLINE UTAMA &bull; PENDIDIKAN</span>
+      <h2 id="heroJudul">Literasi Digital Jadi Kunci: Guru Sulawesi Selatan Siap Sambut Kelas Berbasis AI</h2>
+      <p class="meta">Oleh Redaksi Panrita Insight &bull; <span id="heroTanggal">Kamis, 3 Desember 2026</span> &bull; 4 menit baca</p>
+      <p class="lead">Bukan soal mengganti guru dengan teknologi, tetapi soal memberi guru alat yang lebih tajam untuk membuat siswa berpikir, bertanya, dan berkarya.</p>
+      <p>Ganti headline ini dengan berita utama hari ini. Tulis apa faktanya, siapa narasumbernya, dan mengapa berita ini penting bagi pembaca di Sulawesi Selatan dan Indonesia.</p>
+      <div class="hero-actions"><button class="btn btn-primary" data-baca="0">Baca Selengkapnya</button><a class="btn btn-ghost" href="#berita">Berita Terkini</a></div>
+    </article>
+    <aside class="hero-side">
+      <div class="slider"><div class="slider-head"><h3>Berita Pilihan</h3><div><button id="slidePrev" aria-label="Sebelumnya">&larr;</button><button id="slideNext" aria-label="Berikutnya">&rarr;</button></div></div><div id="slideBox"></div><div class="dots" id="slideDots"></div></div>
+      <h3 class="populer-judul">Terpopuler</h3><ol class="populer" id="populerList"></ol>
+    </aside>
+  </section>
+
+  <!-- IKLAN -->
+  <div class="ads"><span>RUANG IKLAN &bull; 728 x 90</span><strong>Pasang Iklan / Kerjasama UMKM &amp; Pemerintah Daerah</strong><a href="#iklan">Hubungi Redaksi &rarr;</a></div>
+
+  <!-- BERITA TERKINI -->
+  <section id="berita" class="section">
+    <div class="section-head"><div><p class="kicker">BERITA TERKINI</p><h2>Semua Rubrik</h2></div>
+      <div class="filter" id="filterBerita" role="group" aria-label="Filter berita">
+        <button data-filter="semua" class="active">Semua</button><button data-filter="nasional">Nasional</button><button data-filter="sulawesi">Sulawesi Insight</button><button data-filter="pendidikan">Pendidikan</button><button data-filter="ekonomi">Ekonomi &amp; UMKM</button><button data-filter="teknologi">Teknologi &amp; AI</button><button data-filter="pemerintahan">Pemerintahan</button><button data-filter="budaya">Budaya</button><button data-filter="opini">Opini</button><button data-filter="tokoh">Tokoh Inspiratif</button><button data-filter="kesehatan">Kesehatan</button><button data-filter="gaya-hidup">Gaya Hidup</button>
+      </div></div>
+    <div class="card-grid" id="beritaGrid"></div>
+    <p class="empty" id="beritaEmpty" hidden>Tidak ada artikel untuk kategori / kata kunci ini.</p>
+  </section>
+
+  <!-- KATEGORI PILIHAN + TOKOH -->
+  <section class="section section-alt">
+    <div class="dua-kolom">
+      <div><p class="kicker">KATEGORI PILIHAN</p><h2>Fokus Kami</h2>
+        <div class="kategori-grid">
+          <button class="kategori-card" data-ke="pendidikan"><strong>Pendidikan</strong><span>Literasi, guru, dan sekolah</span></button>
+          <button class="kategori-card" data-ke="teknologi"><strong>Teknologi &amp; AI</strong><span>AI untuk belajar &amp; UMKM</span></button>
+          <button class="kategori-card" data-ke="budaya"><strong>Budaya</strong><span>Bugis-Makassar &amp; kearifan lokal</span></button>
+          <button class="kategori-card" data-ke="ekonomi"><strong>Ekonomi &amp; UMKM</strong><span>Usaha lokal naik kelas</span></button>
         </div>
-      </article>
-      <aside class="hero-side">
-        <h3>Terpopuler Minggu Ini</h3>
-        <ol class="populer">
-          <li><a href="#berita">Rapat Rutin: Menyusun Program Kerja Bulanan</a><span>Berita</span></li>
-          <li><a href="#karya">Esai: Menjadi Anggota yang Bertanggung Jawab</a><span>Karya</span></li>
-          <li><a href="#opini">Kebersamaan Adalah Kekuatan Lembaga</a><span>Opini</span></li>
-          <li><a href="#galeri">Galeri: Gotong Royong dan Kegiatan Sosial</a><span>Galeri</span></li>
-          <li><a href="#berita">Otomotif: Belajar Merawat Kendaraan dengan Aman</a><span>Otomotif</span></li>
-          <li><a href="#berita">Olahraga: Futsal Persahabatan Eratkan Kebersamaan</a><span>Olahraga</span></li>
-        </ol>
-        <div class="pengumuman">
-          <h4>&#128226; Pengumuman</h4>
-          <p>Kirim karya terbaikmu ke pengurus. Karya terpilih akan dimuat di edisi berikutnya.</p>
-        </div>
-      </aside>
-    </section>
-
-    <!-- ===== BERITA ===== -->
-    <section id="berita" class="section">
-      <div class="section-head">
-        <div><p class="kicker">RUBRIK</p><h2>Berita Lembaga</h2></div>
-        <div class="filter" role="group" aria-label="Filter berita">
-          <button data-filter="semua" class="active">Semua</button>
-          <button data-filter="kegiatan">Kegiatan</button>
-          <button data-filter="pengurus">Pengurus</button>
-          <button data-filter="pembinaan">Pembinaan</button>
-          <button data-filter="otomotif">Otomotif</button>
-          <button data-filter="olahraga">Olahraga</button>
-        </div>
+        <div class="newsletter"><h3>Dapatkan Wawasan Setiap Pekan</h3><p>Ringkas, akurat, dan inspiratif. Tanpa spam.</p><form id="newsletterForm"><input type="email" id="newsletterEmail" placeholder="Alamat email kamu" required><button type="submit">Berlangganan</button></form><p class="form-msg" id="newsletterMsg"></p></div>
       </div>
-      <div class="card-grid" id="beritaGrid">
-        <article class="card" data-kategori="kegiatan" data-judul="Rapat Rutin: Menyusun Program Kerja Bulanan">
-          <div class="thumb thumb-1"><span>RAPAT</span></div>
-          <div class="card-body">
-            <span class="chip">Kegiatan</span>
-            <h3>Rapat Rutin: Menyusun Program Kerja Bulanan</h3>
-            <p class="meta">Senin, 1 Desember 2026</p>
-            <p>Pengurus dan anggota membahas rencana kegiatan, pembagian tugas, dan target yang ingin dicapai bersama.</p>
-            <button class="link-btn" data-detail="Rapat Rutin: Menyusun Program Kerja Bulanan|Senin, 1 Desember 2026|Rapat rutin menjadi ruang untuk menyamakan langkah, mendengar masukan anggota, dan menyusun program kerja yang realistis.|Setiap bidang menyampaikan rencana kegiatannya, lalu disepakati bersama agar pelaksanaan berjalan tertib dan tepat sasaran.">Baca selengkapnya &rarr;</button>
-          </div>
-        </article>
-        <article class="card" data-kategori="pengurus" data-judul="Pelantikan Pengurus Baru IPMI Panrita">
-          <div class="thumb thumb-2"><span>PELANTIKAN</span></div>
-          <div class="card-body">
-            <span class="chip chip-gold">Pengurus</span>
-            <h3>Pelantikan Pengurus Baru IPMI Panrita</h3>
-            <p class="meta">Sabtu, 29 November 2026</p>
-            <p>Pengurus baru resmi dilantik dan siap mengemban amanah untuk memajukan lembaga.</p>
-            <button class="link-btn" data-detail="Pelantikan Pengurus Baru IPMI Panrita|Sabtu, 29 November 2026|Pelantikan menjadi awal tanggung jawab baru. Pengurus diharapkan menjaga amanah, bekerja sama, dan menjadi teladan bagi anggota.|Acara ini juga menjadi momen untuk menyampaikan apresiasi kepada pengurus sebelumnya atas pengabdian yang telah diberikan.">Baca selengkapnya &rarr;</button>
-          </div>
-        </article>
-        <article class="card" data-kategori="pembinaan" data-judul="Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan">
-          <div class="thumb thumb-3"><span>PEMBINAAN</span></div>
-          <div class="card-body">
-            <span class="chip chip-blue">Pembinaan</span>
-            <h3>Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan</h3>
-            <p class="meta">Rabu, 26 November 2026</p>
-            <p>Melalui pembinaan, anggota belajar disiplin, tanggung jawab, kerja sama, dan cara memimpin dengan baik.</p>
-            <button class="link-btn" data-detail="Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan|Rabu, 26 November 2026|Pembinaan tidak hanya soal materi, tetapi juga tentang sikap: tepat waktu, menghargai pendapat orang lain, dan berani mengambil tanggung jawab.|Anggota diajak berdiskusi, berbagi pengalaman, dan berlatih memimpin dalam kelompok kecil.">Baca selengkapnya &rarr;</button>
-          </div>
-        </article>
-        <article class="card" data-kategori="otomotif" data-judul="Otomotif: Belajar Merawat Kendaraan dengan Aman">
-          <div class="thumb thumb-4"><span>OTOMOTIF</span></div>
-          <div class="card-body">
-            <span class="chip">Otomotif</span>
-            <h3>Otomotif: Belajar Merawat Kendaraan dengan Aman</h3>
-            <p class="meta">Kamis, 3 Desember 2026</p>
-            <p>Anggota belajar dasar perawatan kendaraan: cek oli, tekanan ban, lampu, rem, dan pentingnya berkendara dengan aman.</p>
-            <button class="link-btn" data-detail="Otomotif: Belajar Merawat Kendaraan dengan Aman|Kamis, 3 Desember 2026|Kegiatan otomotif ini mengajak anggota untuk lebih peduli pada keselamatan berkendara dan perawatan kendaraan sehari-hari.|Selain praktik sederhana, anggota juga diajak berdiskusi tentang etika di jalan, helm, dan pentingnya tidak kebut-kebutan.">Baca selengkapnya &rarr;</button>
-          </div>
-        </article>
-        <article class="card" data-kategori="olahraga" data-judul="Olahraga: Futsal Persahabatan Eratkan Kebersamaan">
-          <div class="thumb thumb-1"><span>OLAHRAGA</span></div>
-          <div class="card-body">
-            <span class="chip">Olahraga</span>
-            <h3>Olahraga: Futsal Persahabatan Eratkan Kebersamaan</h3>
-            <p class="meta">Minggu, 29 November 2026</p>
-            <p>Laga persahabatan berlangsung seru dan sportif. Semua bermain dengan semangat, saling mendukung, dan menjaga kekompakan tim.</p>
-            <button class="link-btn" data-detail="Olahraga: Futsal Persahabatan Eratkan Kebersamaan|Minggu, 29 November 2026|Olahraga bersama menjadi cara sederhana untuk menjaga kesehatan sekaligus mempererat kebersamaan antaranggota.|Setelah pertandingan, anggota berkumpul untuk evaluasi, berfoto bersama, dan menyusun jadwal latihan berikutnya.">Baca selengkapnya &rarr;</button>
-          </div>
-        </article>
-      </div>
-      <p class="empty" id="beritaEmpty" hidden>Tidak ada berita untuk kategori ini. Coba pilih kategori lain.</p>
-    </section>
-
-    <!-- ===== KARYA ===== -->
-    <section id="karya" class="section section-alt">
-      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Karya Anggota</h2></div></div>
-      <div class="karya-grid">
-        <article class="karya">
-          <p class="karya-label">ESAI</p>
-          <h3>Menjadi Anggota yang Bertanggung Jawab</h3>
-          <p>Bertanggung jawab bukan hanya datang tepat waktu. Ia juga berarti menepati janji, menyelesaikan tugas, dan berani mengakui kesalahan lalu memperbaikinya.</p>
-          <p class="penulis">— Karya Anggota IPMI Panrita</p>
-        </article>
-        <article class="karya">
-          <p class="karya-label">PUISI</p>
-          <h3>Panrita, Rumah Kebersamaan</h3>
-          <p class="puisi">Di sini kita bertemu,<br />Belajar, berbagi, dan bertumbuh.<br />Berbeda latar, satu tujuan,<br />Menjadi pribadi yang bermanfaat.</p>
-          <p class="penulis">— Karya Anggota IPMI Panrita</p>
-        </article>
-        <article class="karya">
-          <p class="karya-label">CERPEN</p>
-          <h3>Janji yang Ditepati</h3>
-          <p>Suatu sore, Fajar hampir membatalkan tugas yang sudah disepakatinya. Namun ia teringat pesannya: amanah harus dijaga. Ia pun datang, menyelesaikan tugasnya, dan belajar bahwa kepercayaan dibangun dari hal-hal kecil yang ditepati.</p>
-          <p class="penulis">— Karya Anggota IPMI Panrita</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ===== OPINI ===== -->
-    <section id="opini" class="section">
-      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Opini &amp; Pojok Pembina</h2></div></div>
-      <div class="opini-grid">
-        <article class="opini-card">
-          <h3>Kebersamaan Adalah Kekuatan Lembaga</h3>
-          <p class="meta">Oleh: Pengurus IPMI Panrita</p>
-          <p>Lembaga yang kuat bukan dibangun oleh satu orang, tetapi oleh banyak orang yang saling percaya dan saling mendukung.</p>
-          <p>Ketika kita mau mendengar, berbagi tugas, dan saling menguatkan, pekerjaan yang berat pun terasa lebih ringan.</p>
-        </article>
-        <article class="opini-card">
-          <h3>Belajar dari Setiap Kegiatan</h3>
-          <p class="meta">Oleh: Redaksi Anggota</p>
-          <p>Setiap kegiatan selalu membawa pelajaran: cara mengatur waktu, cara berkomunikasi, dan cara menyelesaikan masalah bersama.</p>
-          <p>Jangan hanya hadir, tetapi hadirlah dengan niat belajar dan memberi manfaat.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ===== GALERI ===== -->
-    <section id="galeri" class="section section-alt">
-      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Galeri Kegiatan</h2></div><p class="hint">Klik foto untuk melihat lebih besar. Gunakan tombol &larr; &rarr; untuk pindah foto.</p></div>
-      <div class="filter galeri-filter" role="group" aria-label="Filter galeri">
-        <button data-galeri="semua" class="active">Semua</button>
-        <button data-galeri="rapat">Rapat</button>
-        <button data-galeri="pelantikan">Pelantikan</button>
-        <button data-galeri="pembinaan">Pembinaan</button>
-        <button data-galeri="sosial">Sosial</button>
-        <button data-galeri="otomotif">Otomotif</button>
-        <button data-galeri="olahraga">Olahraga</button>
-      </div>
-      <!-- CARA PASANG FOTO:
-           1. Buat folder bernama images di samping file index.html ini.
-           2. Simpan fotonya dengan nama persis seperti di bawah (huruf kecil semua).
-           3. Kalau belum ada fotonya, kotak akan menampilkan tulisan nama kegiatan dulu. -->
-      <div class="galeri-grid">
-        <button class="galeri-item" data-kategori="rapat" data-caption="Rapat Rutin - Menyusun Program Kerja | Senin, 1 Desember 2026"><img src="images/rapat-rutin.jpg" alt="Rapat Rutin IPMI Panrita" loading="lazy"><span>Rapat Rutin</span></button>
-        <button class="galeri-item" data-kategori="pelantikan" data-caption="Pelantikan Pengurus Baru IPMI Panrita | Sabtu, 29 November 2026"><img src="images/pelantikan.jpg" alt="Pelantikan Pengurus IPMI Panrita" loading="lazy"><span>Pelantikan</span></button>
-        <button class="galeri-item" data-kategori="pembinaan" data-caption="Pembinaan Anggota - Belajar dan Berdiskusi | Rabu, 26 November 2026"><img src="images/pembinaan.jpg" alt="Pembinaan Anggota IPMI Panrita" loading="lazy"><span>Pembinaan</span></button>
-        <button class="galeri-item" data-kategori="sosial" data-caption="Kegiatan Sosial dan Gotong Royong"><img src="images/gotong-royong.jpg" alt="Gotong Royong IPMI Panrita" loading="lazy"><span>Kegiatan Sosial</span></button>
-        <button class="galeri-item" data-kategori="otomotif" data-caption="Otomotif - Belajar Merawat Kendaraan | Kamis, 3 Desember 2026"><img src="images/otomotif.jpg" alt="Kegiatan Otomotif IPMI Panrita" loading="lazy"><span>Otomotif</span></button>
-        <button class="galeri-item" data-kategori="olahraga" data-caption="Olahraga - Futsal Persahabatan | Minggu, 29 November 2026"><img src="images/futsal.jpg" alt="Futsal Persahabatan IPMI Panrita" loading="lazy"><span>Olahraga</span></button>
-      </div>
-      <p class="note">Cara menambah foto baru: duplikat satu baris &lt;button class="galeri-item"&gt; di atas, lalu ganti nama file di <code>src="images/nama-foto.jpg"</code> dan keterangannya di <code>data-caption</code>.</p>
-    </section>
-
-    <!-- ===== PROFIL ===== -->
-    <section id="profil" class="section profil">
-      <div class="profil-text">
-        <p class="kicker">TENTANG KAMI</p>
-        <h2>IPMI Panrita</h2>
-        <p>IPMI Panrita adalah lembaga yang mewadahi anggotanya untuk belajar, berkarya, dan berkontribusi melalui kegiatan kebersamaan, pembinaan, dan pengabdian.</p>
-        <ul>
-          <li><strong>Nama Lembaga:</strong> IPMI Panrita</li>
-          <li><strong>Alamat / Sekretariat:</strong> Tulis alamat sekretariat di sini.</li>
-          <li><strong>Kontak:</strong> Tulis nomor WhatsApp / email lembaga di sini.</li>
-          <li><strong>Visi:</strong> Tulis visi lembaga di sini.</li>
-          <li><strong>Misi:</strong> Tulis misi lembaga di sini.</li>
-        </ul>
-      </div>
-      <form class="kirim-karya" id="kirimForm">
-        <h3>Kirim Karya / Saran Berita</h3>
-        <p>Isi formulir ini. Nanti hasil isian akan tersalin agar mudah dikirim ke redaksi.</p>
-        <label>Nama <input type="text" id="namaPengirim" placeholder="Nama anggota" required /></label>
-        <label>Bidang / Jabatan <input type="text" id="kelasPengirim" placeholder="Contoh: Bidang Humas" /></label>
-        <label>Jenis Kiriman
-          <select id="jenisKiriman"><option>Berita</option><option>Esai</option><option>Puisi</option><option>Cerpen</option><option>Opini</option></select>
-        </label>
-        <label>Isi Karya / Saran <textarea id="isiKiriman" rows="4" placeholder="Tulis karya atau saran beritamu di sini..." required></textarea></label>
-        <button class="btn btn-primary" type="submit">Salin Hasil Isian</button>
-        <p class="form-msg" id="formMsg"></p>
-      </form>
-    </section>
-  </main>
-
-  <footer>
-    <p><strong>Tabloid Panrita</strong> &bull; IPMI Panrita</p>
-    <p>Dibuat untuk belajar, berkarya, dan berbagi cerita baik dari lembaga.</p>
-    <p class="copyright">&copy; <span id="tahun"></span> IPMI Panrita. Semua hak dilindungi.</p>
-  </footer>
-
-  <!-- Modal baca berita -->
-  <div class="modal" id="modal" hidden>
-    <div class="modal-box">
-      <button class="modal-close" id="modalClose" aria-label="Tutup">&times;</button>
-      <h3 id="modalJudul"></h3>
-      <p class="meta" id="modalMeta"></p>
-      <p id="modalIsi"></p>
+      <div><p class="kicker">TOKOH INSPIRATIF</p><h2>Dari Sulawesi untuk Indonesia</h2><div class="tokoh-grid" id="tokohGrid"></div></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Modal galeri -->
-  <div class="modal" id="galeriModal" hidden>
-    <div class="modal-box galeri-box">
-      <button class="modal-close" id="galeriClose" aria-label="Tutup">&times;</button>
-      <div class="galeri-preview"><img id="galeriImg" src="" alt=""><p class="galeri-nofoto" id="galeriNofoto" hidden>Foto belum dipasang.<br>Simpan foto di folder <strong>images/</strong> dengan nama yang sesuai.</p></div>
-      <p id="galeriCaption"></p>
-      <p class="galeri-counter" id="galeriCounter"></p>
-      <div class="galeri-nav">
-        <button type="button" id="galeriPrev">&larr; Sebelumnya</button>
-        <button type="button" id="galeriNext">Berikutnya &rarr;</button>
-      </div>
-    </div>
-  </div>
+  <!-- VIDEO + INFOGRAFIS -->
+  <section id="video" class="section"><div class="section-head"><div><p class="kicker">VIDEO PILIHAN</p><h2>Tonton &amp; Pahami</h2></div></div>
+    <div class="video-grid"><div class="video-box"><p class="video-label">VIDEO &bull; PENDIDIKAN</p><h3>Cara Guru Memakai AI Tanpa Kehilangan Sentuhan Manusia</h3><p>Ganti kotak ini dengan embed YouTube: di YouTube klik Bagikan &rarr; Sematkan &rarr; salin kode &lt;iframe&gt;-nya ke sini.</p><div class="video-play" aria-hidden="true">&#9654;</div></div>
+    <div class="video-box"><p class="video-label">VIDEO &bull; UMKM</p><h3>UMKM Bulukumba: Dari Pasar Lokal ke Etalase Digital</h3><p>Cerita pelaku usaha yang mulai mencatat, memotret produk, dan menjual lewat media sosial.</p><div class="video-play" aria-hidden="true">&#9654;</div></div></div>
+  </section>
+  <section id="infografis" class="section section-alt"><div class="section-head"><div><p class="kicker">INFOGRAFIS</p><h2>Data yang Mudah Dibaca</h2></div></div>
+    <div class="info-grid"><div class="info-card"><strong>72%</strong><span>Pembaca kami mengutamakan berita pendidikan &amp; literasi</span></div><div class="info-card"><strong>6</strong><span>Bulan pertama: target 100 artikel berkualitas</span></div><div class="info-card"><strong>20</strong><span>Penulis kontributor dari berbagai daerah</span></div><div class="info-card"><strong>1.000+</strong><span>Target pengunjung per bulan di 6 bulan pertama</span></div></div>
+    <p class="note">Ganti angka di atas dengan data survei / statistik redaksi yang sebenarnya. Simpan gambar infografis di folder <code>images/</code>.</p></section>
 
-  <script src="script.js"></script>
+  <!-- TENTANG / REDAKSI / KEBIJAKAN -->
+  <section id="tentang" class="section"><div class="section-head"><div><p class="kicker">TENTANG KAMI</p><h2>Tabloid Panrita Insight</h2></div></div>
+    <p class="narasi">Tabloid Panrita Insight merupakan media digital independen yang berkomitmen menghadirkan informasi yang akurat, edukatif, dan inspiratif. Kami percaya bahwa literasi dan informasi berkualitas adalah fondasi utama dalam membangun masyarakat yang cerdas, kritis, dan berdaya saing.</p>
+    <p>Tabloid Panrita Insight adalah media informasi dan edukasi yang menyajikan berita, analisis, serta artikel inspiratif dengan perspektif lokal dan nasional. Berlandaskan semangat literasi dan pencerahan, Panrita Insight hadir untuk memberikan informasi yang akurat, berimbang, dan mencerdaskan masyarakat.</p>
+    <div class="nilai-grid"><div><strong>Akurat</strong><span>Verifikasi sebelum tayang.</span></div><div><strong>Berimbang</strong><span>Semua sisi diberi ruang.</span></div><div><strong>Edukatif</strong><span>Setiap berita membawa pelajaran.</span></div><div><strong>Inovatif</strong><span>Format baru untuk pembaca baru.</span></div><div><strong>Inspiratif</strong><span>Cerita yang menggerakkan perubahan.</span></div></div>
+  </section>
+  <section id="redaksi" class="section section-alt"><div class="section-head"><div><p class="kicker">STRUKTUR REDAKSI AWAL</p><h2>Siapa di Balik Panrita Insight</h2></div></div>
+    <div class="redaksi-grid"><div><strong>Pemimpin Redaksi</strong><span>Penanggung jawab arah redaksi</span></div><div><strong>Redaktur Pelaksana</strong><span>Mengatur jadwal &amp; alur naskah</span></div><div><strong>Editor</strong><span>Menyunting &amp; verifikasi fakta</span></div><div><strong>Reporter</strong><span>Liputan lapangan</span></div><div><strong>Kontributor Daerah</strong><span>20 penulis dari berbagai daerah</span></div><div><strong>Administrator Website</strong><span>Teknis &amp; publikasi</span></div></div>
+    <p class="note">Ganti nama-nama di atas dengan susunan redaksi yang sebenarnya. Jangan cantumkan nomor pribadi di halaman publik.</p></section>
+
+  <!-- KONTAK + KIRIM TULISAN -->
+  <section id="kontak" class="section kontak"><div><p class="kicker">HUBUNGI KAMI</p><h2>Redaksi Terbuka untuk Kamu</h2>
+    <ul><li><strong>Email redaksi:</strong> redaksi@panritainsight.com <span class="note">(ganti dengan email aktif)</span></li><li><strong>WhatsApp:</strong> +62 8xx-xxxx-xxxx <span class="note">(ganti dengan nomor redaksi)</span></li><li><strong>Alamat kantor:</strong> Sulawesi Selatan, Indonesia <span class="note">(ganti dengan alamat lengkap)</span></li></ul>
+    <p>Kirim kabar, koreksi, klarifikasi, atau ajakan kerjasama. Redaksi akan memverifikasi sebelum memuat.</p></div>
+    <form class="kirim-karya" id="kontakForm"><h3>Kirim Tulisan / Saran Berita</h3><label>Nama <input id="kontakNama" required></label><label>Email / WhatsApp <input id="kontakEmail" required></label><label>Jenis <select id="kontakJenis"><option>Berita</option><option>Opini</option><option>Artikel Pendidikan</option><option>Tokoh Inspiratif</option><option>Koreksi</option><option>Iklan &amp; Kerjasama</option></select></label><label>Isi Pesan <textarea id="kontakIsi" rows="4" required></textarea></label><button class="btn btn-primary" type="submit">Salin untuk Dikirim ke Redaksi</button><p class="form-msg" id="kontakMsg"></p></form>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer id="footer"><div class="footer-grid"><div><h3>Panrita Insight</h3><p>Mencerahkan Pikiran, Menginspirasi Perubahan.<br>Dari Sulawesi untuk Indonesia.</p><p><strong>Nilai:</strong> Akurat &bull; Berimbang &bull; Edukatif &bull; Inovatif &bull; Inspiratif</p></div>
+<div><h4>Rubrik</h4><p>Nasional &bull; Sulawesi Insight &bull; Pendidikan &bull; Ekonomi &amp; UMKM &bull; Teknologi &amp; AI &bull; Pemerintahan &bull; Budaya &bull; Opini &bull; Tokoh Inspiratif &bull; Kesehatan &bull; Gaya Hidup</p></div>
+<div><h4>Media</h4><p>Facebook &bull; Instagram &bull; TikTok &bull; YouTube<br><a href="#iklan">Iklan &amp; Kerjasama</a></p></div>
+<div><h4>Kebijakan</h4><p><button class="footer-link" data-doc="pedoman">Pedoman Media Siber</button><br><button class="footer-link" data-doc="privasi">Kebijakan Privasi</button><br><button class="footer-link" data-doc="disclaimer">Disclaimer</button></p></div></div>
+<p class="copyright">&copy; <span id="tahun"></span> Tabloid Panrita Insight. Semua hak dilindungi.</p></footer>
+
+<!-- MODAL ARTIKEL -->
+<div class="modal" id="modal" hidden><div class="modal-box"><button class="modal-close" id="modalClose">&times;</button><span class="chip" id="modalKategori"></span><h3 id="modalJudul"></h3><p class="meta" id="modalMeta"></p><div id="modalIsi"></div><p class="meta">Bagikan: salin tautan halaman ini &bull; Tag: <span id="modalTag"></span></p></div></div>
+<!-- MODAL DOKUMEN -->
+<div class="modal" id="docModal" hidden><div class="modal-box"><button class="modal-close" id="docClose">&times;</button><h3 id="docJudul"></h3><div id="docIsi"></div></div></div>
+<!-- PANEL REDAKSI -->
+<div class="modal" id="adminModal" hidden><div class="modal-box admin-box"><button class="modal-close" id="adminClose">&times;</button><h3>Panel Redaksi <span class="note">(Demo — tersimpan di browser ini)</span></h3>
+<div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">1.240</strong><span>Pembaca (contoh)</span></div></div>
+<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="gaya-hidup">Gaya Hidup</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminReset">Kembalikan Contoh Awal</button></div><p class="form-msg" id="adminMsg"></p></form>
+<h4>Daftar Artikel</h4><div id="adminList"></div><p class="note">Catatan: versi GitHub Pages ini menyimpan perubahan hanya di browser pembaca. Untuk multi-user + database, pindahkan ke WordPress atau Laravel sesuai konsepmu.</p></div></div>
+
+<script src="script.js"></script>
 </body>
 </html>
