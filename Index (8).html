@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabloid IPMI Panrita | Kabar Lembaga, Karya & Kegiatan</title>
+  <meta name="description" content="Tabloid digital IPMI Panrita - berita lembaga, karya anggota, opini, dan galeri kegiatan." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===== TOPBAR ===== -->
+  <div class="topbar">
+    <p>IPMI PANRITA &bull; Tabloid Lembaga</p>
+    <p id="tanggalHariIni"></p>
+  </div>
+
+  <!-- ===== HEADER / MASTHEAD ===== -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="logo-mark" aria-hidden="true">IP</div>
+      <div>
+        <p class="kicker">TABLOID DIGITAL LEMBAGA</p>
+        <h1>Panrita</h1>
+        <p class="tagline">Kabar Lembaga &bull; Karya Anggota &bull; Cerita Kita</p>
+      </div>
+      <div class="edisi">
+        <span>EDISI</span>
+        <strong>Desember 2026</strong>
+        <small>Terbit setiap bulan</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu">&#9776;</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#beranda" class="active">Beranda</a>
+        <a href="#berita">Berita</a>
+        <a href="#karya">Karya</a>
+        <a href="#opini">Opini</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#profil">Profil</a>
+      </div>
+      <form class="search" id="searchForm">
+        <input type="search" id="searchInput" placeholder="Cari berita / karya..." aria-label="Cari" />
+        <button type="submit">Cari</button>
+      </form>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== BERANDA / HEADLINE ===== -->
+    <section id="beranda" class="hero">
+      <article class="hero-main">
+        <span class="badge">BERITA UTAMA</span>
+        <h2>IPMI Panrita Gelar Kegiatan Kebersamaan dan Pembinaan Anggota</h2>
+        <p class="meta">Oleh Redaksi Tabloid Panrita &bull; 2 Desember 2026 &bull; 3 menit baca</p>
+        <p class="lead">Suasana kebersamaan terasa kuat. Anggota mengikuti kegiatan dengan semangat, saling mengenal, dan belajar bersama.</p>
+        <p>Ganti paragraf ini dengan berita utama lembagamu. Tulis apa kegiatannya, siapa yang terlibat, dan apa pesan yang ingin disampaikan kepada anggota dan pembaca.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#berita">Baca Berita Lainnya</a>
+          <a class="btn btn-ghost" href="#karya">Lihat Karya Anggota</a>
+        </div>
+      </article>
+      <aside class="hero-side">
+        <h3>Terpopuler Minggu Ini</h3>
+        <ol class="populer">
+          <li><a href="#berita">Rapat Rutin: Menyusun Program Kerja Bulanan</a><span>Berita</span></li>
+          <li><a href="#karya">Esai: Menjadi Anggota yang Bertanggung Jawab</a><span>Karya</span></li>
+          <li><a href="#opini">Kebersamaan Adalah Kekuatan Lembaga</a><span>Opini</span></li>
+          <li><a href="#galeri">Galeri: Gotong Royong dan Kegiatan Sosial</a><span>Galeri</span></li>
+        </ol>
+        <div class="pengumuman">
+          <h4>&#128226; Pengumuman</h4>
+          <p>Kirim karya terbaikmu ke pengurus. Karya terpilih akan dimuat di edisi berikutnya.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===== BERITA ===== -->
+    <section id="berita" class="section">
+      <div class="section-head">
+        <div><p class="kicker">RUBRIK</p><h2>Berita Lembaga</h2></div>
+        <div class="filter" role="group" aria-label="Filter berita">
+          <button data-filter="semua" class="active">Semua</button>
+          <button data-filter="kegiatan">Kegiatan</button>
+          <button data-filter="pengurus">Pengurus</button>
+          <button data-filter="pembinaan">Pembinaan</button>
+        </div>
+      </div>
+      <div class="card-grid" id="beritaGrid">
+        <article class="card" data-kategori="kegiatan" data-judul="Rapat Rutin: Menyusun Program Kerja Bulanan">
+          <div class="thumb thumb-1"><span>RAPAT</span></div>
+          <div class="card-body">
+            <span class="chip">Kegiatan</span>
+            <h3>Rapat Rutin: Menyusun Program Kerja Bulanan</h3>
+            <p class="meta">Senin, 1 Desember 2026</p>
+            <p>Pengurus dan anggota membahas rencana kegiatan, pembagian tugas, dan target yang ingin dicapai bersama.</p>
+            <button class="link-btn" data-detail="Rapat Rutin: Menyusun Program Kerja Bulanan|Senin, 1 Desember 2026|Rapat rutin menjadi ruang untuk menyamakan langkah, mendengar masukan anggota, dan menyusun program kerja yang realistis.|Setiap bidang menyampaikan rencana kegiatannya, lalu disepakati bersama agar pelaksanaan berjalan tertib dan tepat sasaran.">Baca selengkapnya &rarr;</button>
+          </div>
+        </article>
+        <article class="card" data-kategori="pengurus" data-judul="Pelantikan Pengurus Baru IPMI Panrita">
+          <div class="thumb thumb-2"><span>PELANTIKAN</span></div>
+          <div class="card-body">
+            <span class="chip chip-gold">Pengurus</span>
+            <h3>Pelantikan Pengurus Baru IPMI Panrita</h3>
+            <p class="meta">Sabtu, 29 November 2026</p>
+            <p>Pengurus baru resmi dilantik dan siap mengemban amanah untuk memajukan lembaga.</p>
+            <button class="link-btn" data-detail="Pelantikan Pengurus Baru IPMI Panrita|Sabtu, 29 November 2026|Pelantikan menjadi awal tanggung jawab baru. Pengurus diharapkan menjaga amanah, bekerja sama, dan menjadi teladan bagi anggota.|Acara ini juga menjadi momen untuk menyampaikan apresiasi kepada pengurus sebelumnya atas pengabdian yang telah diberikan.">Baca selengkapnya &rarr;</button>
+          </div>
+        </article>
+        <article class="card" data-kategori="pembinaan" data-judul="Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan">
+          <div class="thumb thumb-3"><span>PEMBINAAN</span></div>
+          <div class="card-body">
+            <span class="chip chip-blue">Pembinaan</span>
+            <h3>Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan</h3>
+            <p class="meta">Rabu, 26 November 2026</p>
+            <p>Melalui pembinaan, anggota belajar disiplin, tanggung jawab, kerja sama, dan cara memimpin dengan baik.</p>
+            <button class="link-btn" data-detail="Pembinaan Anggota: Belajar Disiplin dan Kepemimpinan|Rabu, 26 November 2026|Pembinaan tidak hanya soal materi, tetapi juga tentang sikap: tepat waktu, menghargai pendapat orang lain, dan berani mengambil tanggung jawab.|Anggota diajak berdiskusi, berbagi pengalaman, dan berlatih memimpin dalam kelompok kecil.">Baca selengkapnya &rarr;</button>
+          </div>
+        </article>
+      </div>
+      <p class="empty" id="beritaEmpty" hidden>Tidak ada berita untuk kategori ini. Coba pilih kategori lain.</p>
+    </section>
+
+    <!-- ===== KARYA ===== -->
+    <section id="karya" class="section section-alt">
+      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Karya Anggota</h2></div></div>
+      <div class="karya-grid">
+        <article class="karya">
+          <p class="karya-label">ESAI</p>
+          <h3>Menjadi Anggota yang Bertanggung Jawab</h3>
+          <p>Bertanggung jawab bukan hanya datang tepat waktu. Ia juga berarti menepati janji, menyelesaikan tugas, dan berani mengakui kesalahan lalu memperbaikinya.</p>
+          <p class="penulis">— Karya Anggota IPMI Panrita</p>
+        </article>
+        <article class="karya">
+          <p class="karya-label">PUISI</p>
+          <h3>Panrita, Rumah Kebersamaan</h3>
+          <p class="puisi">Di sini kita bertemu,<br />Belajar, berbagi, dan bertumbuh.<br />Berbeda latar, satu tujuan,<br />Menjadi pribadi yang bermanfaat.</p>
+          <p class="penulis">— Karya Anggota IPMI Panrita</p>
+        </article>
+        <article class="karya">
+          <p class="karya-label">CERPEN</p>
+          <h3>Janji yang Ditepati</h3>
+          <p>Suatu sore, Fajar hampir membatalkan tugas yang sudah disepakatinya. Namun ia teringat pesannya: amanah harus dijaga. Ia pun datang, menyelesaikan tugasnya, dan belajar bahwa kepercayaan dibangun dari hal-hal kecil yang ditepati.</p>
+          <p class="penulis">— Karya Anggota IPMI Panrita</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== OPINI ===== -->
+    <section id="opini" class="section">
+      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Opini &amp; Pojok Pembina</h2></div></div>
+      <div class="opini-grid">
+        <article class="opini-card">
+          <h3>Kebersamaan Adalah Kekuatan Lembaga</h3>
+          <p class="meta">Oleh: Pengurus IPMI Panrita</p>
+          <p>Lembaga yang kuat bukan dibangun oleh satu orang, tetapi oleh banyak orang yang saling percaya dan saling mendukung.</p>
+          <p>Ketika kita mau mendengar, berbagi tugas, dan saling menguatkan, pekerjaan yang berat pun terasa lebih ringan.</p>
+        </article>
+        <article class="opini-card">
+          <h3>Belajar dari Setiap Kegiatan</h3>
+          <p class="meta">Oleh: Redaksi Anggota</p>
+          <p>Setiap kegiatan selalu membawa pelajaran: cara mengatur waktu, cara berkomunikasi, dan cara menyelesaikan masalah bersama.</p>
+          <p>Jangan hanya hadir, tetapi hadirlah dengan niat belajar dan memberi manfaat.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== GALERI ===== -->
+    <section id="galeri" class="section section-alt">
+      <div class="section-head"><div><p class="kicker">RUBRIK</p><h2>Galeri Kegiatan</h2></div><p class="hint">Klik foto untuk melihat lebih besar.</p></div>
+      <div class="galeri-grid">
+        <button class="galeri-item thumb-1" data-caption="Rapat Rutin - Menyusun Program Kerja"><span>Rapat Rutin</span></button>
+        <button class="galeri-item thumb-2" data-caption="Pelantikan Pengurus Baru IPMI Panrita"><span>Pelantikan</span></button>
+        <button class="galeri-item thumb-3" data-caption="Pembinaan Anggota - Belajar dan Berdiskusi"><span>Pembinaan</span></button>
+        <button class="galeri-item thumb-4" data-caption="Kegiatan Sosial dan Gotong Royong"><span>Kegiatan Sosial</span></button>
+      </div>
+      <p class="note">Ganti kotak galeri ini dengan foto kegiatan IPMI Panrita yang sebenarnya.</p>
+    </section>
+
+    <!-- ===== PROFIL ===== -->
+    <section id="profil" class="section profil">
+      <div class="profil-text">
+        <p class="kicker">TENTANG KAMI</p>
+        <h2>IPMI Panrita</h2>
+        <p>IPMI Panrita adalah lembaga yang mewadahi anggotanya untuk belajar, berkarya, dan berkontribusi melalui kegiatan kebersamaan, pembinaan, dan pengabdian.</p>
+        <ul>
+          <li><strong>Nama Lembaga:</strong> IPMI Panrita</li>
+          <li><strong>Alamat / Sekretariat:</strong> Tulis alamat sekretariat di sini.</li>
+          <li><strong>Kontak:</strong> Tulis nomor WhatsApp / email lembaga di sini.</li>
+          <li><strong>Visi:</strong> Tulis visi lembaga di sini.</li>
+          <li><strong>Misi:</strong> Tulis misi lembaga di sini.</li>
+        </ul>
+      </div>
+      <form class="kirim-karya" id="kirimForm">
+        <h3>Kirim Karya / Saran Berita</h3>
+        <p>Isi formulir ini. Nanti hasil isian akan tersalin agar mudah dikirim ke redaksi.</p>
+        <label>Nama <input type="text" id="namaPengirim" placeholder="Nama anggota" required /></label>
+        <label>Bidang / Jabatan <input type="text" id="kelasPengirim" placeholder="Contoh: Bidang Humas" /></label>
+        <label>Jenis Kiriman
+          <select id="jenisKiriman"><option>Berita</option><option>Esai</option><option>Puisi</option><option>Cerpen</option><option>Opini</option></select>
+        </label>
+        <label>Isi Karya / Saran <textarea id="isiKiriman" rows="4" placeholder="Tulis karya atau saran beritamu di sini..." required></textarea></label>
+        <button class="btn btn-primary" type="submit">Salin Hasil Isian</button>
+        <p class="form-msg" id="formMsg"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Tabloid Panrita</strong> &bull; IPMI Panrita</p>
+    <p>Dibuat untuk belajar, berkarya, dan berbagi cerita baik dari lembaga.</p>
+    <p class="copyright">&copy; <span id="tahun"></span> IPMI Panrita. Semua hak dilindungi.</p>
+  </footer>
+
+  <!-- Modal baca berita -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Tutup">&times;</button>
+      <h3 id="modalJudul"></h3>
+      <p class="meta" id="modalMeta"></p>
+      <p id="modalIsi"></p>
+    </div>
+  </div>
+
+  <!-- Modal galeri -->
+  <div class="modal" id="galeriModal" hidden>
+    <div class="modal-box galeri-box">
+      <button class="modal-close" id="galeriClose" aria-label="Tutup">&times;</button>
+      <div class="galeri-preview" id="galeriPreview"></div>
+      <p id="galeriCaption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
