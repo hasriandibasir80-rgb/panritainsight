@@ -22,7 +22,7 @@ const ARTIKEL_AWAL = [
 const LABEL = {nasional:"Nasional",sulawesi:"Sulawesi Insight",pendidikan:"Pendidikan",ekonomi:"Ekonomi & UMKM",teknologi:"Teknologi & AI",pemerintahan:"Pemerintahan",budaya:"Budaya",opini:"Opini",tokoh:"Tokoh Inspiratif",kesehatan:"Kesehatan","gaya-hidup":"Gaya Hidup"};
 const TOKOH = [
 {inisial:"HB",nama:"Hasriandi Basir, S.Pd",peran:"Guru & Penggerak Literasi — Bulukumba",cerita:"Meyakini bahwa literasi digital harus dimulai dari guru, bukan dari gawai."},
-{inisial:"IM",nama:"Imam Munandar, S.Pd",peran:"Kepala Sekolah — SDN 139 Lamanda",cerita:"Membangun sekolah yang aman, disiplin, dan menyenangkan untuk belajar."},
+{inisial:"IM",nama:"ANDI BATARA, S.Pd Gr",peran:"KETUA IPMI PANRITA",cerita:"Membangun sekolah yang aman, disiplin, dan menyenangkan untuk belajar."},
 {inisial:"RA",nama:"Rahma Anggraini",peran:"Pelaku UMKM — Kuliner Lokal",cerita:"Dari dapur rumah ke etalase digital, tanpa meninggalkan cita rasa asli."},
 ];
 const DOKUMEN = {
