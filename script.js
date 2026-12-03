@@ -128,3 +128,37 @@ document.getElementById("adminForm").addEventListener("submit",e=>{e.preventDefa
 document.getElementById("adminReset").addEventListener("click",()=>{if(confirm("Kembalikan ke 18 artikel contoh awal?")){localStorage.removeItem(KUNCI);artikel=JSON.parse(JSON.stringify(ARTIKEL_AWAL));editId=null;renderAdmin();renderBerita();renderPopuler();renderSlider();document.getElementById("adminMsg").textContent="Artikel contoh awal dikembalikan.";}});
 // Render awal
 renderBerita(); renderSlider(); renderPopuler(); renderTokoh();
+// Upload foto di Panel Redaksi
+const fileInput = document.createElement('input');
+fileInput.type = 'file';
+fileInput.accept = 'image/*';
+
+document.getElementById("aRingkasan").parentNode.appendChild(fileInput);
+
+fileInput.style.display = 'block';
+fileInput.style.margin = '10px 0';
+
+fileInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', 'panrita_upload');
+
+  try {
+    const res = await fetch('https://api.cloudinary.com/v1_1/sk1gsulh/image/upload', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    
+    // Masukkan URL gambar ke field Ringkasan (opsional)
+    document.getElementById("aRingkasan").value += ` [Gambar: ${data.secure_url}]`;
+
+    // Atau simpan URL-nya di variabel tersendiri
+    document.getElementById("adminMsg").textContent = `Foto berhasil diupload: ${data.secure_url}`;
+  } catch (error) {
+    document.getElementById("adminMsg").textContent = 'Gagal upload foto.';
+  }
+});
