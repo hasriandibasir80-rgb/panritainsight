@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halaman Tidak Ditemukan | Tabloid Panrita Insight</title>
+<meta name="description" content="Halaman yang kamu cari tidak ditemukan. Kembali ke Beranda Panrita Insight.">
+<link rel="canonical" href="https://panritainsight.online/">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>.notfound{max-width:720px;margin:60px auto;text-align:center;padding:0 20px}.notfound h1{font-size:72px;color:#083D77;margin:0}.notfound h2{font-size:28px;color:#05294f}.notfound p{color:#667085}.notfound .btn{display:inline-block;margin-top:16px;background:#083D77;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700}.notfound .btn-ghost{display:inline-block;margin-top:16px;margin-left:8px;background:#fff;color:#1d2733;border:1px solid #dfe5ec;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700}</style>
+</head>
+<body>
+<main class="notfound">
+  <h1>404</h1>
+  <h2>Halaman Tidak Ditemukan</h2>
+  <p>Maaf, alamat yang kamu buka tidak ada atau sudah dipindahkan. Mungkin beritanya sudah diperbarui oleh redaksi.</p>
+  <a class="btn" href="https://panritainsight.online/">Kembali ke Beranda</a>
+  <a class="btn-ghost" href="https://panritainsight.online/#berita">Lihat Berita Terkini</a>
+  <p style="margin-top:24px;font-size:13px">Tabloid Panrita Insight — Mencerahkan Pikiran, Menginspirasi Perubahan.</p>
+</main>
+</body>
+</html
