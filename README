@@ -1,0 +1,79 @@
+Tabloid Panrita Insight
+Mencerahkan Pikiran, Menginspirasi Perubahan — Dari Sulawesi untuk Indonesia.
+
+Domain: https://panritainsight.online/
+Hosting: GitHub Pages | Berita: Supabase | Foto: Cloudinary
+
+Struktur File
+index.html         -> Halaman utama (publik)
+style.css          -> Semua tampilan
+script.js          -> Logika (type="module")
+config.js          -> Konfigurasi Supabase + Cloudinary
+supabase-setup.sql -> Buat tabel artikel + RLS (jalankan sekali)
+seed-artikel.sql   -> 18 artikel awal (jalankan sekali)
+404.html           -> Halaman kalau URL salah
+robots.txt         -> Untuk Google
+sitemap.xml        -> Daftar halaman untuk Google
+CNAME              -> Domain panritainsight.online
+.nojekyll          -> Supaya GitHub Pages tidak abaikan file
+images/logo-panrita.png -> Logo untuk preview WhatsApp / Facebook
+favicon.ico        -> Ikon tab browser
+Cara Upload ke Repo (Pertama Kali)
+Upload SEMUA file di atas ke repo panritainsight (branch main, folder root).
+Pastikan file CNAME isinya hanya: panritainsight.online
+Di GitHub > Settings > Pages:
+Source: Deploy from a branch, Branch: main / (root)
+Custom domain: panritainsight.online
+Centang Enforce HTTPS
+Tunggu 10 menit - 24 jam untuk propagasi DNS.
+Cara Setup Supabase (Wajib, Sekali Saja)
+Buka Supabase > SQL Editor.
+Copy isi supabase-setup.sql > Run. Ini membuat tabel artikel + RLS:
+Pengunjung: hanya bisa BACA yang status terbit
+Editor login: bisa baca semua + tambah / edit / hapus
+Copy isi seed-artikel.sql > Run. Ini mengisi 18 artikel awal.
+Kalau sudah pernah jalan, JANGAN di-run 2x, nanti duplikat.
+Kalau terlanjur duplikat, hapus di Table Editor > artikel.
+Buka Authentication > Users > Add user. Buat akun editor, contoh:
+Email: editor@panritainsight.online
+Password: (buat yang kuat, simpan di tempat aman)
+Centang Auto Confirm User.
+Cara Login Editor (Panel Redaksi Disembunyikan)
+Pengunjung TIDAK melihat tombol Panel Redaksi. Itu sengaja.
+Editor masuk lewat: https://panritainsight.online/?redaksi
+Login dengan email + password akun editor di Supabase.
+Setelah login, tombol "Panel Redaksi" baru muncul di bar BREAKING.
+Untuk keluar: klik "Keluar" di Panel Redaksi. Tutup browser juga akan menghapus sesi.
+Cara Terbitkan Berita Baru
+Login lewat ?redaksi > Panel Redaksi.
+Isi Judul, Kategori, Penulis, Tanggal, Ringkasan, Isi.
+Upload Foto (maks 2MB, jpg/png/webp). Foto tersimpan di Cloudinary, URL-nya tersimpan di kolom gambar di Supabase.
+Status:
+Terbit = langsung tampil di halaman depan
+Draft = hanya editor yang lihat, tidak tampil ke publik
+Jadwalkan = belum tampil, masih label (belum auto-terbit)
+Klik Simpan Artikel. Cek di HP lain tanpa login untuk memastikan tampil.
+Cara Ganti Cloudinary
+Buka dashboard Cloudinary > Settings > Upload.
+Preset panrita_upload harus:
+Signing Mode: Unsigned (supaya bisa upload dari browser)
+Allowed formats: jpg, png, webp
+Max image size: 2 MB
+Jangan aktifkan Eager / Auto-upload yang tidak perlu.
+Kalau ganti akun Cloudinary, ganti CLOUDINARY_CLOUD_NAME di config.js saja.
+Keamanan - Tolong Dibaca
+File config.js berisi Publishable / Anon Key. Itu MEMANG boleh terlihat di frontend.
+Yang menjagamu adalah RLS di Supabase, bukan menyembunyikan kunci itu.
+JANGAN PERNAH taruh service_role key di repo / di config.js.
+Kalau tidak sengaja ter-upload, segera Rotate di Supabase > Settings > API.
+Kontak Redaksi (Ganti Sebelum Umumkan)
+Email di index.html: redaksi@panritainsight.com -> ganti dengan email aktif lembaga.
+WhatsApp: +62 8xx-xxxx-xxxx -> ganti dengan nomor redaksi.
+Alamat: Sulawesi Selatan, Indonesia -> ganti alamat lengkap.
+Troubleshooting
+Gejala	Penyebab Paling Sering	Perbaikan
+Situs 404	Repo / branch salah, atau DNS belum propagasi	Cek Settings > Pages, tunggu 24 jam
+Berita tidak muncul	Tabel artikel belum dibuat / RLS belum jalan	Jalankan supabase-setup.sql + seed-artikel.sql
+Simpan artikel gagal	Belum login / RLS belum dibuat	Login lewat ?redaksi, cek policy di Supabase
+Foto gagal upload	Cloud Name / Preset salah, atau file > 2MB	Cek config.js, kecilkan foto
+Preview WhatsApp kosong	images/logo-panrita.png belum ada	Upload logo, lalu tes di Facebook Sharing Debugger
