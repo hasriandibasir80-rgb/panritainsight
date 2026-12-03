@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Panel Redaksi | Tabloid Panrita Insight</title>
+<meta name="description" content="Tabloid Panrita Insight — Melihat Lebih Jauh, Mengungkap Lebih Dalam. Berita nasional, Sulawesi Insight, pendidikan, ekonomi UMKM, teknologi & AI, budaya, opini, tokoh inspiratif.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tabloid Panrita Insight">
+<meta property="og:description" content="Melihat Lebih Jauh, Mengungkap Lebih Dalam. Dari Sulawesi untuk Indonesia.">
+<meta property="og:image" content="https://panritainsight.online/images/logo-og.png">
+<link rel="canonical" href="https://panritainsight.online/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>.brand-logo{height:66px;width:auto;display:block;border-radius:8px}.brand{gap:12px}@media(max-width:560px){.brand-logo{height:52px}}</style>
+</head>
+<body>
+<header class="masthead"><div class="masthead-inner"><a class="brand" href="index.html"><img src="images/logo-panrita.png" alt="Tabloid Panrita Insight" class="brand-logo"><span><small>TABLOID</small><strong>Panrita <em>Insight</em></strong><span class="tagline">Melihat Lebih Jauh, Mengungkap Lebih Dalam</span></span></a><a href="index.html" class="btn btn-ghost">Lihat Situs</a></div></header>
+<main style="max-width:900px;margin:0 auto;padding:24px 20px">
+<h1 style="font-size:28px">Panel Redaksi</h1>
+<p class="note">Hanya editor lembaga. Akun dibuat di Supabase &gt; Authentication &gt; Users. Tanpa login, artikel tidak bisa diubah.</p>
+<section id="loginSection"><h2>Login Editor</h2>
+<form id="loginForm"><label>Email Editor <input type="email" id="loginEmail" required></label><label>Password <input type="password" id="loginPassword" required></label><button class="btn btn-primary" type="submit">Masuk</button><p class="form-msg" id="loginMsg"></p></form>
+<p class="note">Lupa password? Atur ulang di Supabase &gt; Authentication &gt; Users &gt; pilih akun &gt; Reset password.</p></section>
+<section id="panelSection" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Kelola Artikel</h2><button class="btn btn-ghost" id="logoutBtn" type="button">Keluar</button></div>
+<div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">-</strong><span>Supabase</span></div></div>
+<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="gaya-hidup">Gaya Hidup</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Foto Berita (Cloudinary) <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div><img id="fotoPreview" class="preview-img" alt="Preview foto"></label><input type="hidden" id="aGambar"><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
+<h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
+<p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
+</section>
+<p style="margin-top:24px"><a href="index.html">&larr; Kembali ke Beranda</a></p>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
