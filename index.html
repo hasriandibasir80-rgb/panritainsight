@@ -31,7 +31,7 @@
     <form class="search" id="searchForm"><input type="search" id="searchInput" placeholder="Cari berita, tokoh, opini..." aria-label="Cari berita"><button type="submit">Cari</button></form>
   </nav>
 </header>
-<div class="breaking"><strong>BREAKING</strong><div class="ticker"><span id="tickerTeks"></span></div><button id="adminBtn" class="admin-btn" type="button" hidden>Panel Redaksi</button></div>
+<div class="breaking"><strong>BREAKING</strong><div class="ticker"><span id="tickerTeks"></span></div></div>
 <main id="konten">
   <section id="beranda" class="hero">
     <article class="hero-main" id="heroUtama">
@@ -87,16 +87,9 @@
 <div><h4>Rubrik</h4><p>Nasional &bull; Sulawesi Insight &bull; Pendidikan &bull; Ekonomi &amp; UMKM &bull; Teknologi &amp; AI &bull; Pemerintahan &bull; Budaya &bull; Opini &bull; Tokoh Inspiratif &bull; Kesehatan &bull; Gaya Hidup</p></div>
 <div><h4>Media</h4><p>Facebook &bull; Instagram &bull; TikTok &bull; YouTube<br><a href="#iklan">Iklan &amp; Kerjasama</a></p></div>
 <div><h4>Kebijakan</h4><p><button class="footer-link" data-doc="pedoman">Pedoman Media Siber</button><br><button class="footer-link" data-doc="privasi">Kebijakan Privasi</button><br><button class="footer-link" data-doc="disclaimer">Disclaimer</button></p></div></div>
-<p class="copyright">&copy; <span id="tahun"></span> Tabloid Panrita Insight. Semua hak dilindungi.</p></footer>
+<p style="text-align:center;font-size:12px;margin-top:10px"><a href="admin.html" style="color:#98a2b3;text-decoration:none">Editor Login</a></p><p class="copyright">&copy; <span id="tahun"></span> Tabloid Panrita Insight. Semua hak dilindungi.</p></footer>
 <div class="modal" id="modal" hidden><div class="modal-box"><button class="modal-close" id="modalClose">&times;</button><span class="chip" id="modalKategori"></span><h3 id="modalJudul"></h3><p class="meta" id="modalMeta"></p><img id="modalGambar" class="modal-img" hidden alt=""><div id="modalIsi"></div><p class="meta">Tag: <span id="modalTag"></span></p></div></div>
 <div class="modal" id="docModal" hidden><div class="modal-box"><button class="modal-close" id="docClose">&times;</button><h3 id="docJudul"></h3><div id="docIsi"></div></div></div>
-<!-- LOGIN EDITOR - hanya lewat ?redaksi atau setelah login, tidak ada tombol publik -->
-<div class="modal" id="loginModal" hidden><div class="modal-box"><button class="modal-close" id="loginClose">&times;</button><h3>Login Editor</h3><p class="note">Hanya editor lembaga. Akun dibuat di Supabase &gt; Authentication &gt; Users.</p>
-<form id="loginForm"><label>Email Editor <input type="email" id="loginEmail" required></label><label>Password <input type="password" id="loginPassword" required></label><button class="btn btn-primary" type="submit">Masuk</button><p class="form-msg" id="loginMsg"></p></form></div></div>
-<div class="modal" id="adminModal" hidden><div class="modal-box admin-box"><button class="modal-close" id="adminClose">&times;</button><h3>Panel Redaksi <button class="btn btn-ghost logout-btn" id="logoutBtn" type="button">Keluar</button></h3>
-<div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">-</strong><span>Supabase</span></div></div>
-<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="gaya-hidup">Gaya Hidup</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Foto Berita (Cloudinary) <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div><img id="fotoPreview" class="preview-img" alt="Preview foto"></label><input type="hidden" id="aGambar"><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
-<h4>Daftar Artikel</h4><div id="adminList"></div><p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p></div></div>
 <script type="module" src="script.js"></script>
 </body>
 </html>
