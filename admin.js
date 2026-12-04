@@ -16,7 +16,7 @@ const LABEL = {
   opini: "Opini",
   tokoh: "Tokoh Inspiratif",
   kesehatan: "Kesehatan",
-  "gaya-hidup": "Gaya Hidup"
+  "olahraga": "Olah Raga"
 };
 
 let artikel = [];
