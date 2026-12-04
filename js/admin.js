@@ -16,12 +16,17 @@ const LABEL = {
   opini: "Opini",
   tokoh: "Tokoh Inspiratif",
   kesehatan: "Kesehatan",
+  "gaya-hidup": "Gaya Hidup",
   "olahraga": "Olah Raga"
 };
 
 let artikel = [];
 let editId = null;
 let session = null;
+
+// ====== BREAKING NEWS STATE ======
+let breakingList = [];
+let editBreakingId = null;
 
 function slugify(text) {
   return String(text || "")
@@ -86,13 +91,120 @@ async function muatDariSupabase() {
         }
       }
     );
-    if (!res.ok) return;
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
     const data = await res.json();
     artikel = Array.isArray(data) ? data : [];
   } catch (err) {
-    console.error(err);
+    console.error("Gagal memuat artikel:", err);
+    artikel = [];
   }
 }
+
+// ====== [BARU] CRUD BREAKING NEWS ======
+async function muatBreakingAdmin(){
+  try{
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/breaking_news?select=*&order=urutan.asc,created_at.desc`,
+      { headers: authHeaders() }
+    );
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    breakingList = Array.isArray(data) ? data : [];
+    renderBreakingList();
+  }catch(err){
+    console.error("Gagal muat breaking news:", err);
+    const listEl = document.getElementById("breakingList");
+    if(listEl) listEl.innerHTML = "<p>Gagal memuat breaking news.</p>";
+  }
+}
+
+function renderBreakingList(){
+  const listEl = document.getElementById("breakingList");
+  if(!listEl) return;
+  if(!breakingList.length){
+    listEl.innerHTML = "<p>Belum ada breaking news.</p>";
+    return;
+  }
+  listEl.innerHTML = breakingList.map(b => `
+    <div class="admin-item" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:8px;background:${b.aktif ? '#f0fdf4' : '#fef2f2'}">
+      <div style="flex:1">
+        <strong>${esc(b.teks)}</strong>
+        <div style="font-size:12px;color:#6b7280;margin-top:4px">
+          ID: ${b.id} • Urutan: ${b.urutan} • Status: ${b.aktif ? '✅ Aktif' : '❌ Nonaktif'}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" data-edit-b="${b.id}" style="padding:6px 12px;background:#3b82f6;color:white;border:none;border-radius:4px;cursor:pointer">Edit</button>
+        <button type="button" data-toggle-b="${b.id}" style="padding:6px 12px;background:${b.aktif ? '#f59e0b' : '#10b981'};color:white;border:none;border-radius:4px;cursor:pointer">${b.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button type="button" data-del-b="${b.id}" style="padding:6px 12px;background:#ef4444;color:white;border:none;border-radius:4px;cursor:pointer">Hapus</button>
+      </div>
+    </div>
+  `).join("");
+  
+  document.querySelectorAll("[data-edit-b]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const b = breakingList.find(x => String(x.id) === btn.dataset.editB);
+      if(!b) return;
+      editBreakingId = b.id;
+      document.getElementById("bTeks").value = b.teks;
+      document.getElementById("bAktif").value = String(b.aktif);
+      document.getElementById("bUrutan").value = b.urutan;
+      const msg = document.getElementById("breakingMsg");
+      if(msg) msg.textContent = "Mode edit: ubah lalu Simpan.";
+      window.scrollTo({ top: document.getElementById("breakingSection").offsetTop, behavior: "smooth" });
+    });
+  });
+  
+  document.querySelectorAll("[data-toggle-b]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const b = breakingList.find(x => String(x.id) === btn.dataset.toggleB);
+      if(!b) return;
+      const newAktif = !b.aktif;
+      try{
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/breaking_news?id=eq.${b.id}`, {
+          method: "PATCH",
+          headers: { ...authHeaders(), Prefer: "return=representation" },
+          body: JSON.stringify({ aktif: newAktif })
+        });
+        if(!res.ok) throw new Error("Gagal toggle");
+        await muatBreakingAdmin();
+      }catch(err){
+        alert(err.message);
+      }
+    });
+  });
+  
+  document.querySelectorAll("[data-del-b]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if(!confirm("Hapus breaking news ini?")) return;
+      try{
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/breaking_news?id=eq.${btn.dataset.delB}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        if(!res.ok) throw new Error("Gagal hapus");
+        await muatBreakingAdmin();
+      }catch(err){
+        alert(err.message);
+      }
+    });
+  });
+}
+
+function resetBreakingForm(){
+  editBreakingId = null;
+  const form = document.getElementById("breakingForm");
+  if(form) form.reset();
+  const urut = document.getElementById("bUrutan");
+  if(urut) urut.value = 0;
+  const msg = document.getElementById("breakingMsg");
+  if(msg) msg.textContent = "Mode breaking news baru.";
+}
+
+// ====== AKHIR CRUD BREAKING NEWS ======
 
 function formatTanggal(value) {
   if (!value) return "-";
@@ -110,7 +222,6 @@ function renderAdmin() {
 
   totalEl.textContent = artikel.length;
   if (draftEl) draftEl.textContent = artikel.filter(a => !a.is_published).length;
-  // Jadwal = terbit di masa depan (publish_date > hari ini) & belum terbit
   if (jadwalEl) {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     jadwalEl.textContent = artikel.filter(a => {
@@ -150,7 +261,6 @@ function renderAdmin() {
       document.getElementById("aIsi").value = a.content || "";
       document.getElementById("aTag").value = a.tags || "";
       document.getElementById("aGambar").value = a.image_url || "";
-      // Perbaikan: isi juga status & tanggal, yang hilang di versi sebelumnya
       const statusEl = document.getElementById("aStatus");
       if (statusEl) statusEl.value = a.is_published ? "terbit" : "draft";
       const tglEl = document.getElementById("aTanggal");
@@ -169,12 +279,20 @@ function renderAdmin() {
   document.querySelectorAll("[data-del]").forEach(btn => {
     btn.addEventListener("click", async () => {
       if (!confirm("Hapus artikel?")) return;
-      await fetch(`${SUPABASE_URL}/rest/v1/articles?id=eq.${btn.dataset.del}`, {
-        method: "DELETE",
-        headers: authHeaders()
-      });
-      await muatDariSupabase();
-      renderAdmin();
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/articles?id=eq.${btn.dataset.del}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || "Gagal menghapus artikel");
+        }
+        await muatDariSupabase();
+        renderAdmin();
+      } catch (err) {
+        alert(err.message);
+      }
     });
   });
 }
@@ -274,6 +392,53 @@ if (adminForm) {
   });
 }
 
+// ====== [BARU] Event listener untuk form breaking news ======
+const breakingForm = document.getElementById("breakingForm");
+if(breakingForm){
+  breakingForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const teks = document.getElementById("bTeks").value.trim();
+    if(!teks){
+      document.getElementById("breakingMsg").textContent = "Teks wajib diisi.";
+      return;
+    }
+    const payload = {
+      teks,
+      aktif: document.getElementById("bAktif").value === "true",
+      urutan: parseInt(document.getElementById("bUrutan").value) || 0
+    };
+    try{
+      let res;
+      if(editBreakingId){
+        res = await fetch(`${SUPABASE_URL}/rest/v1/breaking_news?id=eq.${editBreakingId}`, {
+          method: "PATCH",
+          headers: { ...authHeaders(), Prefer: "return=representation" },
+          body: JSON.stringify(payload)
+        });
+      }else{
+        res = await fetch(`${SUPABASE_URL}/rest/v1/breaking_news`, {
+          method: "POST",
+          headers: { ...authHeaders(), Prefer: "return=representation" },
+          body: JSON.stringify(payload)
+        });
+      }
+      if(!res.ok){
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Gagal menyimpan");
+      }
+      document.getElementById("breakingMsg").textContent = "Breaking news berhasil disimpan.";
+      resetBreakingForm();
+      await muatBreakingAdmin();
+    }catch(err){
+      document.getElementById("breakingMsg").textContent = err.message;
+    }
+  });
+}
+
+const breakingBaruBtn = document.getElementById("breakingBaru");
+if(breakingBaruBtn) breakingBaruBtn.addEventListener("click", resetBreakingForm);
+// ====== AKHIR event listener breaking news ======
+
 try {
   const saved = sessionStorage.getItem("panrita_session");
   if (saved) session = JSON.parse(saved);
@@ -301,6 +466,7 @@ if (loginForm) {
       simpanSession(data);
       await muatDariSupabase();
       renderAdmin();
+      muatBreakingAdmin(); // [BARU] Muat breaking news setelah login
     } catch (err) {
       if (msgEl) msgEl.textContent = err.message;
     }
@@ -314,6 +480,6 @@ if (logoutBtn) logoutBtn.addEventListener("click", () => simpanSession(null));
   await muatDariSupabase();
   if (session) {
     renderAdmin();
-    muatBreakingAdmin(); // [BARU] Muat breaking news di admin
+    muatBreakingAdmin(); // [BARU] Muat breaking news saat init
   }
 })();
