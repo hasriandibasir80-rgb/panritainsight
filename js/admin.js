@@ -312,5 +312,8 @@ if (logoutBtn) logoutBtn.addEventListener("click", () => simpanSession(null));
 
 (async () => {
   await muatDariSupabase();
-  if (session) renderAdmin();
+  if (session) {
+    renderAdmin();
+    muatBreakingAdmin(); // [BARU] Muat breaking news di admin
+  }
 })();
