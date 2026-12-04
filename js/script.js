@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, CLOUDINARY_CLOUD_NAME, CLOUDINARY_PRESET } from "./config.js";
 
-const LABEL = {nasional:"Nasional",sulawesi:"Sulawesi Insight",pendidikan:"Pendidikan",ekonomi:"Ekonomi & UMKM",teknologi:"Teknologi & AI",pemerintahan:"Pemerintahan",budaya:"Budaya",opini:"Opini",tokoh:"Tokoh Inspiratif",kesehatan:"Kesehatan","gaya-hidup":"Gaya Hidup"};
+const LABEL = {nasional:"Nasional",sulawesi:"Sulawesi Insight",pendidikan:"Pendidikan",ekonomi:"Ekonomi & UMKM",teknologi:"Teknologi & AI",pemerintahan:"Pemerintahan",budaya:"Budaya",opini:"Opini",tokoh:"Tokoh Inspiratif",kesehatan:"Kesehatan","gaya-hidup":"Gaya Hidup",olahraga:"Olah Raga"};
 
 const TOKOH = [
 {inisial:"HB",nama:"Hasriandi Basir, S.Pd",peran:"Guru & Penggerak Literasi — Bulukumba",cerita:"Meyakini bahwa literasi digital harus dimulai dari guru, bukan dari gawai."},
@@ -14,18 +14,15 @@ privasi:{judul:"Kebijakan Privasi",isi:"<p>Kami hanya mengumpulkan data yang dip
 disclaimer:{judul:"Disclaimer",isi:"<p>Artikel disajikan untuk informasi dan edukasi. Opini penulis adalah tanggung jawab penulis.</p>"}
 };
 
-// ====== [BERUBAH] FALLBACK DIHAPUS — beranda kini 100% riil dari Supabase ======
 const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"], now=new Date();
 document.getElementById("tanggalHariIni").textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
 document.getElementById("tahun").textContent = now.getFullYear();
 
-// ====== [BERUBAH] artikel mulai kosong + statusMuat untuk kontrol state ======
 let artikel=[], filterAktif="semua", kataCari="", slideIndex=0;
-let statusMuat="loading"; // "loading" | "sukses" | "gagal" | "kosong"
+let statusMuat="loading";
 
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
-// ====== [BARU] Helper format tanggal Indonesia dari publish_date/created_at ======
 function formatTanggalIndo(iso){
   if(!iso) return "";
   const d = new Date(iso);
@@ -33,7 +30,34 @@ function formatTanggalIndo(iso){
   return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ====== [BERUBAH] muatDariSupabase — tabel articles + mapping kolom DB asli ======
+// ====== [BARU] Fungsi muat breaking news dari Supabase ======
+async function muatBreakingNews(){
+  try{
+    const url = `${SUPABASE_URL}/rest/v1/breaking_news` +
+      `?select=id,teks,urutan` +
+      `&aktif=eq.true` +
+      `&order=urutan.asc,created_at.desc`;
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      }
+    });
+    if(!res.ok){
+      console.warn("Breaking news: fetch gagal, pakai fallback");
+      return;
+    }
+    const data = await res.json();
+    if(Array.isArray(data) && data.length > 0){
+      const ticker = data.map(d => d.teks).join("  •  ");
+      document.getElementById("tickerTeks").textContent = `BREAKING: ${ticker}  •  `;
+    }
+  }catch(e){
+    console.warn("Breaking news: error", e);
+  }
+}
+
 async function muatDariSupabase(){
   statusMuat = "loading";
   renderBerita();
@@ -81,12 +105,12 @@ async function muatDariSupabase(){
 
 function artikelTayang(){ return artikel.filter(a=>a.status==="terbit"); }
 
-document.getElementById("tickerTeks").textContent = "BREAKING: Literasi digital jadi fokus utama Panrita Insight  •  UMKM Bulukumba naik kelas lewat cerita dan data  •  Guru Sulawesi Selatan siap sambut kelas berbasis AI  •  ";
+// ====== [BERUBAH] Ticker default jadi placeholder singkat ======
+document.getElementById("tickerTeks").textContent = "BREAKING: Memuat berita terkini...";
 
 const grid=document.getElementById("beritaGrid"), emptyEl=document.getElementById("beritaEmpty");
 function thumbHTML(a){ return a.gambar ? `<div class="thumb has-img"><img src="${esc(a.gambar)}" alt="" loading="lazy"></div>` : `<div class="thumb t-${a.kategori}">${esc(LABEL[a.kategori]||a.kategori)}</div>`; }
 
-// ====== [BERUBAH] renderBerita — tambah state loading/error/kosong, logika sukses tetap sama ======
 function renderBerita(){
   if(statusMuat === "loading"){
     grid.innerHTML = Array(6).fill(0).map(()=>`<article class="card card-skeleton"><div class="thumb skeleton"></div><div class="card-body"><div class="skeleton-line" style="width:30%"></div><div class="skeleton-line" style="width:80%;height:18px"></div><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:90%"></div></div></article>`).join("");
@@ -98,7 +122,7 @@ function renderBerita(){
     emptyEl.hidden = true; return;
   }
   if(statusMuat === "kosong"){
-    grid.innerHTML = `<div class="state-message" style="grid-column:1/-1"><h3>📭 Belum ada artikel tayang</h3><p>Silakan tambahkan artikel melalui panel admin.</p><a href="admin.html" class="btn btn-primary">Buka Admin</a></div>`;
+    grid.innerHTML = `<div class="state-message" style="grid-column:1/-1"><h3>📭 Belum ada artikel tayang</h3><p>Silakan tambahkan artikel melalui panel admin.</p><a href="pages/admin.html" class="btn btn-primary">Buka Admin</a></div>`;
     emptyEl.hidden = true; return;
   }
   const list = artikelTayang().filter(a => (filterAktif==="semua"||a.kategori===filterAktif) && (!kataCari || (a.judul+" "+a.ringkasan+" "+(a.tag||"")).toLowerCase().includes(kataCari)));
@@ -108,7 +132,6 @@ function renderBerita(){
   renderHero();
 }
 
-// ====== [TETAP] semua fungsi berikut TIDAK BERUBAH dari versi asli ======
 function renderHero(){
   const utama = artikelTayang()[0]; if(!utama) return;
   document.getElementById("heroJudul").textContent = utama.judul;
@@ -163,5 +186,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){tutup("modal");tutu
 document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("newsletterMsg").textContent=`Terima kasih! Email ${document.getElementById("newsletterEmail").value} sudah dicatat (demo — hubungkan ke layanan email saat sudah online).`;e.target.reset();});
 async function salinTeks(teks, el){ try{ await navigator.clipboard.writeText(teks); el.textContent="Berhasil disalin! Tempelkan ke WhatsApp / email redaksi."; }catch{ el.textContent="Salin manual: "+teks; } }
 document.getElementById("kontakForm").addEventListener("submit",e=>{e.preventDefault();const teks=`PESAN UNTUK REDAKSI PANRITA INSIGHT\nNama: ${document.getElementById("kontakNama").value}\nKontak: ${document.getElementById("kontakEmail").value}\nJenis: ${document.getElementById("kontakJenis").value}\n\n${document.getElementById("kontakIsi").value}`;salinTeks(teks, document.getElementById("kontakMsg"));});
-function renderSemua(){ renderBerita(); renderSlider(); renderPopuler(); renderTokoh(); }
+
+// ====== [BERUBAH] renderSemua sekarang juga panggil muatBreakingNews ======
+function renderSemua(){ 
+  renderBerita(); 
+  renderSlider(); 
+  renderPopuler(); 
+  renderTokoh(); 
+  muatBreakingNews(); // [BARU] Muat breaking news dari Supabase
+}
 (async ()=>{ await muatDariSupabase(); renderSemua(); })();
