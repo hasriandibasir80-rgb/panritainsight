@@ -35,6 +35,44 @@
 <h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
 <p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
 </section>
+  <!-- ====== SECTION BARU: KELOLA BREAKING NEWS ====== -->
+<section id="breakingSection" style="margin-top:40px;padding-top:20px;border-top:2px solid #e5e7eb">
+  <h2 style="font-size:24px;margin-bottom:16px">Kelola Breaking News</h2>
+  <p class="note">Breaking news tampil berjalan di ticker beranda. Hanya yang "Aktif" yang ditampilkan.</p>
+  
+  <!-- Form Breaking News -->
+  <form id="breakingForm" style="margin-top:20px">
+    <label style="display:block;margin-bottom:12px">
+      <strong>Teks Breaking News</strong>
+      <textarea id="bTeks" rows="3" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="Contoh: Drama Lima Set, SPVBC Taklukkan IPMI PANRITA B"></textarea>
+    </label>
+    
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+      <label style="flex:1;min-width:200px">
+        <strong>Status</strong>
+        <select id="bAktif" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+          <option value="true">Aktif (tampil di ticker)</option>
+          <option value="false">Nonaktif (sembunyi)</option>
+        </select>
+      </label>
+      
+      <label style="flex:1;min-width:200px">
+        <strong>Urutan</strong>
+        <input type="number" id="bUrutan" value="0" min="0" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="0 = default">
+      </label>
+    </div>
+    
+    <div style="display:flex;gap:8px">
+      <button type="submit" class="btn btn-primary" style="padding:10px 20px">Simpan Breaking News</button>
+      <button type="button" id="breakingBaru" class="btn btn-ghost" style="padding:10px 20px">Reset Form</button>
+    </div>
+    <p class="form-msg" id="breakingMsg" style="margin-top:8px"></p>
+  </form>
+  
+  <!-- Daftar Breaking News -->
+  <h3 style="margin-top:32px;margin-bottom:12px">Daftar Breaking News</h3>
+  <div id="breakingList" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
 <!-- ✏️ 4. link kembali ke index -->
 <p style="margin-top:24px"><a href="../index.html">&larr; Kembali ke Beranda</a></p>
 </main>
