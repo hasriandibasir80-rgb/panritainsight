@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title id="pageTitle">Artikel | Panrita Insight</title>
+
+<meta name="description" id="metaDescription" content="Artikel Panrita Insight">
+
+<meta property="og:type" content="article">
+<meta property="og:title" id="ogTitle" content="">
+<meta property="og:description" id="ogDescription" content="">
+<meta property="og:image" id="ogImage" content="">
+<meta property="og:url" id="ogUrl" content="">
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.article-page{
+max-width:900px;
+margin:auto;
+padding:40px 20px;
+}
+
+.article-header{
+margin-bottom:30px;
+}
+
+.article-category{
+display:inline-block;
+padding:6px 12px;
+border-radius:16px;
+background:#c62828;
+color:#fff;
+font-size:12px;
+font-weight:700;
+}
+
+.article-title{
+font-size:42px;
+line-height:1.2;
+margin:16px 0;
+}
+
+.article-meta{
+color:#666;
+font-size:14px;
+margin-bottom:20px;
+}
+
+.article-image{
+width:100%;
+border-radius:12px;
+margin-bottom:25px;
+}
+
+.article-content p{
+font-size:18px;
+line-height:1.8;
+margin-bottom:22px;
+}
+
+.article-tags{
+margin-top:30px;
+}
+
+.article-tag{
+display:inline-block;
+padding:5px 10px;
+background:#f2f4f7;
+border-radius:16px;
+margin-right:6px;
+margin-bottom:6px;
+}
+
+.related{
+margin-top:60px;
+}
+
+.related-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.related-card{
+border:1px solid #eee;
+padding:15px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.related-card:hover{
+background:#fafafa;
+}
+
+.loading{
+text-align:center;
+padding:60px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="masthead">
+<div class="masthead-inner">
+<a href="index.html" class="brand">
+<strong>Panrita Insight</strong>
+</a>
+</div>
+</header>
+
+<main class="article-page">
+
+<div id="loading" class="loading">
+Memuat artikel...
+</div>
+
+<article id="articleBox" hidden>
+
+<div class="article-header">
+
+<span class="article-category" id="kategori"></span>
+
+<h1 class="article-title" id="judul"></h1>
+
+<div class="article-meta" id="meta"></div>
+
+</div>
+
+<img id="gambar" class="article-image" hidden>
+
+<div id="isi" class="article-content"></div>
+
+<div class="article-tags" id="tags"></div>
+
+</article>
+
+<section class="related">
+
+<h2>Artikel Terkait</h2>
+
+<div id="relatedGrid" class="related-grid"></div>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+
+const LABEL = {
+nasional:"Nasional",
+sulawesi:"Sulawesi Insight",
+pendidikan:"Pendidikan",
+ekonomi:"Ekonomi & UMKM",
+teknologi:"Teknologi & AI",
+pemerintahan:"Pemerintahan",
+budaya:"Budaya",
+opini:"Opini",
+tokoh:"Tokoh Inspiratif",
+kesehatan:"Kesehatan",
+"gaya-hidup":"Gaya Hidup"
+};
+
+const params = new URLSearchParams(location.search);
+const id = params.get("id");
+
+function esc(text){
+return String(text || "")
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;");
+}
+
+async function loadArticle(){
+
+try{
+
+const res = await fetch(
+`${SUPABASE_URL}/rest/v1/artikel?id=eq.${id}&select=*`,
+{
+headers:{
+apikey:SUPABASE_ANON_KEY,
+Authorization:"Bearer "+SUPABASE_ANON_KEY
+}
+}
+);
+
+const data = await res.json();
+
+if(!data.length){
+
+document.getElementById("loading").innerHTML =
+"<h2>Artikel tidak ditemukan</h2>";
+
+return;
+}
+
+const artikel = data[0];
+
+renderArticle(artikel);
+
+loadRelated(artikel);
+
+}
+catch(err){
+
+document.getElementById("loading").innerHTML =
+"<h2>Gagal memuat artikel</h2>";
+
+console.error(err);
+
+}
+
+}
+
+function renderArticle(a){
+
+document.getElementById("loading").hidden=true;
+
+document.getElementById("articleBox").hidden=false;
+
+document.getElementById("kategori").textContent =
+LABEL[a.kategori] || a.kategori;
+
+document.getElementById("judul").textContent =
+a.judul;
+
+document.getElementById("meta").textContent =
+`Oleh ${a.penulis} • ${a.tanggal}`;
+
+if(a.gambar){
+
+const img = document.getElementById("gambar");
+
+img.src = a.gambar;
+
+img.hidden = false;
+
+}
+
+const isiContainer =
+document.getElementById("isi");
+
+const isiArray =
+Array.isArray(a.isi)
+? a.isi
+: String(a.isi || "")
+.split(/\n\s*\n/)
+.filter(Boolean);
+
+isiContainer.innerHTML =
+isiArray.map(p=>`<p>${esc(p)}</p>`).join("");
+
+const tags =
+String(a.tag || "")
+.split(",")
+.map(t=>t.trim())
+.filter(Boolean);
+
+document.getElementById("tags").innerHTML =
+tags.map(tag=>
+`<span class="article-tag">#${esc(tag)}</span>`
+).join("");
+
+updateSEO(a);
+
+}
+
+function updateSEO(a){
+
+document.title =
+`${a.judul} | Panrita Insight`;
+
+document.getElementById("metaDescription")
+.setAttribute(
+"content",
+a.ringkasan || ""
+);
+
+document.getElementById("ogTitle")
+.setAttribute(
+"content",
+a.judul
+);
+
+document.getElementById("ogDescription")
+.setAttribute(
+"content",
+a.ringkasan || ""
+);
+
+document.getElementById("ogImage")
+.setAttribute(
+"content",
+a.gambar || ""
+);
+
+document.getElementById("ogUrl")
+.setAttribute(
+"content",
+window.location.href
+);
+
+}
+
+async function loadRelated(article){
+
+try{
+
+const res = await fetch(
+`${SUPABASE_URL}/rest/v1/artikel?kategori=eq.${article.kategori}&id=neq.${article.id}&limit=3`,
+{
+headers:{
+apikey:SUPABASE_ANON_KEY,
+Authorization:"Bearer "+SUPABASE_ANON_KEY
+}
+}
+);
+
+const list = await res.json();
+
+document.getElementById("relatedGrid").innerHTML =
+list.map(a=>`
+<div
+class="related-card"
+onclick="location.href='article.html?id=${a.id}'">
+<h3>${esc(a.judul)}</h3>
+<p>${esc(a.ringkasan || "")}</p>
+</div>
+`).join("");
+
+}
+catch(err){
+console.error(err);
+}
+
+}
+
+loadArticle();
+
+</script>
+
+</body>
+</html>
