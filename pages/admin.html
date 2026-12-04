@@ -12,11 +12,16 @@
 <link rel="canonical" href="https://panritainsight.online/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<!-- ✏️ 1. path CSS -->
+<link rel="stylesheet" href="../css/style.css">
 <style>.brand-logo{height:66px;width:auto;display:block;border-radius:8px}.brand{gap:12px}@media(max-width:560px){.brand-logo{height:52px}}</style>
 </head>
 <body>
-<header class="masthead"><div class="masthead-inner"><a class="brand" href="index.html"><img src="images/logo-panrita.png" alt="Tabloid Panrita Insight" class="brand-logo"><span><small>TABLOID</small><strong>Panrita <em>Insight</em></strong><span class="tagline">Melihat Lebih Jauh, Mengungkap Lebih Dalam</span></span></a><a href="index.html" class="btn btn-ghost">Lihat Situs</a></div></header>
+<header class="masthead"><div class="masthead-inner">
+<!-- ✏️ 2. link brand ke index -->
+<a class="brand" href="../index.html"><img src="../images/logo-panrita.png" alt="Tabloid Panrita Insight" class="brand-logo"><span><small>TABLOID</small><strong>Panrita <em>Insight</em></strong><span class="tagline">Melihat Lebih Jauh, Mengungkap Lebih Dalam</span></span></a>
+<!-- ✏️ 3. tombol Lihat Situs -->
+<a href="../index.html" class="btn btn-ghost">Lihat Situs</a></div></header>
 <main style="max-width:900px;margin:0 auto;padding:24px 20px">
 <h1 style="font-size:28px">Panel Redaksi</h1>
 <p class="note">Hanya editor lembaga. Akun dibuat di Supabase &gt; Authentication &gt; Users. Tanpa login, artikel tidak bisa diubah.</p>
@@ -30,7 +35,9 @@
 <h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
 <p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
 </section>
-<p style="margin-top:24px"><a href="index.html">&larr; Kembali ke Beranda</a></p>
+<!-- ✏️ 4. link kembali ke index -->
+<p style="margin-top:24px"><a href="../index.html">&larr; Kembali ke Beranda</a></p>
 </main>
-<script type="module" src="admin.js"></script>
+<!-- ✏️ 5. path script -->
+<script type="module" src="../js/admin.js"></script>
 </body></html>
