@@ -14,7 +14,8 @@
 <meta property="og:image" id="ogImage" content="">
 <meta property="og:url" id="ogUrl" content="">
 
-<link rel="stylesheet" href="style.css">
+<!-- ✏️ PERBAIKAN 1: Path CSS ke folder css/ -->
+<link rel="stylesheet" href="../css/style.css">
 
 <style>
 
@@ -54,6 +55,8 @@ margin-bottom:20px;
 width:100%;
 border-radius:12px;
 margin-bottom:25px;
+max-height:480px;
+object-fit:cover;
 }
 
 .article-content p{
@@ -101,6 +104,89 @@ text-align:center;
 padding:60px;
 }
 
+/* ✏️ PERBAIKAN 7: Style tombol share & back */
+.article-actions{
+margin-top:30px;
+padding-top:20px;
+border-top:1px solid #e5e7eb;
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+}
+
+.back-link{
+display:inline-flex;
+align-items:center;
+gap:6px;
+padding:10px 18px;
+background:#1e3a5f;
+color:white;
+text-decoration:none;
+border-radius:8px;
+font-weight:600;
+font-size:14px;
+}
+
+.back-link:hover{
+opacity:0.9;
+}
+
+.share-btn{
+padding:10px 18px;
+border:none;
+border-radius:8px;
+font-weight:600;
+cursor:pointer;
+font-size:14px;
+display:inline-flex;
+align-items:center;
+gap:6px;
+text-decoration:none;
+}
+
+.share-wa{
+background:#25d366;
+color:white;
+}
+
+.share-copy{
+background:#1e3a5f;
+color:white;
+}
+
+.share-btn:hover{
+opacity:0.9;
+}
+
+.copy-msg{
+margin-top:12px;
+color:#059669;
+font-size:14px;
+display:none;
+}
+
+.article-404{
+text-align:center;
+padding:60px 20px;
+}
+
+.article-404 h2{
+font-size:32px;
+color:#1e3a5f;
+margin-bottom:16px;
+}
+
+.article-404 p{
+color:#666;
+margin-bottom:24px;
+}
+
+@media(max-width:640px){
+.article-title{font-size:28px}
+.article-actions{flex-direction:column}
+.share-btn, .back-link{justify-content:center}
+}
+
 </style>
 
 </head>
@@ -109,7 +195,9 @@ padding:60px;
 
 <header class="masthead">
 <div class="masthead-inner">
-<a href="index.html" class="brand">
+<!-- ✏️ PERBAIKAN 5: Path ke index.html & logo -->
+<a href="../index.html" class="brand">
+<img src="../images/logo-panrita.png" alt="Panrita Insight" style="height:50px">
 <strong>Panrita Insight</strong>
 </a>
 </div>
@@ -139,6 +227,14 @@ Memuat artikel...
 
 <div class="article-tags" id="tags"></div>
 
+<!-- ✏️ PERBAIKAN 7: Tombol share & back -->
+<div class="article-actions">
+<a href="../index.html" class="back-link">← Kembali ke Beranda</a>
+<a href="#" id="shareWa" target="_blank" rel="noopener" class="share-btn share-wa">📱 Share WhatsApp</a>
+<button type="button" id="copyLinkBtn" class="share-btn share-copy">🔗 Salin Link</button>
+</div>
+<p id="copyMsg" class="copy-msg">Link berhasil disalin!</p>
+
 </article>
 
 <section class="related">
@@ -151,9 +247,10 @@ Memuat artikel...
 
 </main>
 
+<!-- ✏️ PERBAIKAN 6: Path config.js ke folder js/ -->
 <script type="module">
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../js/config.js";
 
 const LABEL = {
 nasional:"Nasional",
@@ -166,11 +263,16 @@ budaya:"Budaya",
 opini:"Opini",
 tokoh:"Tokoh Inspiratif",
 kesehatan:"Kesehatan",
-"gaya-hidup":"Gaya Hidup"
+"gaya-hidup":"Gaya Hidup",
+"olahraga":"Olah Raga"
 };
 
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+// ✏️ PERBAIKAN 1: Ganti dari id ke slug
 const params = new URLSearchParams(location.search);
-const id = params.get("id");
+const slug = params.get("slug");
 
 function esc(text){
 return String(text || "")
@@ -179,12 +281,41 @@ return String(text || "")
 .replace(/>/g,"&gt;");
 }
 
+function formatTanggal(iso){
+if(!iso) return "";
+const d = new Date(iso);
+if(isNaN(d.getTime())) return String(iso);
+return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function getCategoryColor(cat){
+const colors = {
+nasional:"#1e3a8a", sulawesi:"#047857", pendidikan:"#78350f",
+ekonomi:"#7c2d12", teknologi:"#581c87", pemerintahan:"#1e40af",
+budaya:"#854d0e", opini:"#374151", tokoh:"#065f46",
+kesehatan:"#9f1239", "gaya-hidup":"#0e7490", "olahraga":"#b91c1c"
+};
+return colors[cat] || "#c62828";
+}
+
 async function loadArticle(){
+
+// ✏️ PERBAIKAN: Handle slug kosong
+if(!slug){
+document.getElementById("loading").innerHTML =
+`<div class="article-404">
+<h2>URL tidak valid</h2>
+<p>Slug artikel tidak ditemukan di URL.</p>
+<a href="../index.html" class="back-link">← Kembali ke Beranda</a>
+</div>`;
+return;
+}
 
 try{
 
+// ✏️ PERBAIKAN 2: Ganti tabel artikel → articles, filter by slug
 const res = await fetch(
-`${SUPABASE_URL}/rest/v1/artikel?id=eq.${id}&select=*`,
+`${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=*`,
 {
 headers:{
 apikey:SUPABASE_ANON_KEY,
@@ -193,13 +324,18 @@ Authorization:"Bearer "+SUPABASE_ANON_KEY
 }
 );
 
+if(!res.ok) throw new Error(`HTTP ${res.status}`);
+
 const data = await res.json();
 
 if(!data.length){
 
 document.getElementById("loading").innerHTML =
-"<h2>Artikel tidak ditemukan</h2>";
-
+`<div class="article-404">
+<h2>Artikel tidak ditemukan</h2>
+<p>Artikel dengan slug "${esc(slug)}" tidak ada atau belum dipublikasikan.</p>
+<a href="../index.html" class="back-link">← Kembali ke Beranda</a>
+</div>`;
 return;
 }
 
@@ -213,7 +349,11 @@ loadRelated(artikel);
 catch(err){
 
 document.getElementById("loading").innerHTML =
-"<h2>Gagal memuat artikel</h2>";
+`<div class="article-404">
+<h2>Gagal memuat artikel</h2>
+<p>Periksa koneksi internet Anda.</p>
+<a href="../index.html" class="back-link">← Kembali ke Beranda</a>
+</div>`;
 
 console.error(err);
 
@@ -227,20 +367,26 @@ document.getElementById("loading").hidden=true;
 
 document.getElementById("articleBox").hidden=false;
 
+// ✏️ PERBAIKAN 3: Mapping kolom baru
 document.getElementById("kategori").textContent =
-LABEL[a.kategori] || a.kategori;
+LABEL[a.category] || a.category;
+
+// ✏️ PERBAIKAN: Warna kategori dinamis
+document.getElementById("kategori").style.background =
+getCategoryColor(a.category);
 
 document.getElementById("judul").textContent =
-a.judul;
+a.title;
 
+// ✏️ PERBAIKAN: Format tanggal dari created_at/publish_date
 document.getElementById("meta").textContent =
-`Oleh ${a.penulis} • ${a.tanggal}`;
+`Oleh ${a.author || "Redaksi"} • ${formatTanggal(a.publish_date || a.created_at)}`;
 
-if(a.gambar){
+if(a.image_url){
 
 const img = document.getElementById("gambar");
 
-img.src = a.gambar;
+img.src = a.image_url;
 
 img.hidden = false;
 
@@ -249,18 +395,20 @@ img.hidden = false;
 const isiContainer =
 document.getElementById("isi");
 
+// ✏️ PERBAIKAN: a.content bukan a.isi
 const isiArray =
-Array.isArray(a.isi)
-? a.isi
-: String(a.isi || "")
+Array.isArray(a.content)
+? a.content
+: String(a.content || "")
 .split(/\n\s*\n/)
 .filter(Boolean);
 
 isiContainer.innerHTML =
 isiArray.map(p=>`<p>${esc(p)}</p>`).join("");
 
+// ✏️ PERBAIKAN: a.tags bukan a.tag
 const tags =
-String(a.tag || "")
+String(a.tags || "")
 .split(",")
 .map(t=>t.trim())
 .filter(Boolean);
@@ -271,36 +419,37 @@ tags.map(tag=>
 ).join("");
 
 updateSEO(a);
+setupShareButtons(a);
 
 }
 
 function updateSEO(a){
 
 document.title =
-`${a.judul} | Panrita Insight`;
+`${a.title} | Panrita Insight`;
 
 document.getElementById("metaDescription")
 .setAttribute(
 "content",
-a.ringkasan || ""
+a.excerpt || ""
 );
 
 document.getElementById("ogTitle")
 .setAttribute(
 "content",
-a.judul
+a.title
 );
 
 document.getElementById("ogDescription")
 .setAttribute(
 "content",
-a.ringkasan || ""
+a.excerpt || ""
 );
 
 document.getElementById("ogImage")
 .setAttribute(
 "content",
-a.gambar || ""
+a.image_url || ""
 );
 
 document.getElementById("ogUrl")
@@ -311,12 +460,33 @@ window.location.href
 
 }
 
+// ✏️ PERBAIKAN 7: Setup tombol share
+function setupShareButtons(a){
+const artikelUrl = window.location.href;
+const shareText = encodeURIComponent(`${a.title}\n\n${a.excerpt || ""}\n\n${artikelUrl}`);
+
+document.getElementById("shareWa").href =
+`https://wa.me/?text=${shareText}`;
+
+document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+try{
+await navigator.clipboard.writeText(artikelUrl);
+const msg = document.getElementById("copyMsg");
+msg.style.display = "block";
+setTimeout(() => { msg.style.display = "none"; }, 3000);
+}catch{
+alert("Gagal menyalin link. Silakan copy manual dari address bar.");
+}
+});
+}
+
 async function loadRelated(article){
 
 try{
 
+// ✏️ PERBAIKAN: Ganti tabel & mapping, pakai slug untuk link
 const res = await fetch(
-`${SUPABASE_URL}/rest/v1/artikel?kategori=eq.${article.kategori}&id=neq.${article.id}&limit=3`,
+`${SUPABASE_URL}/rest/v1/articles?category=eq.${encodeURIComponent(article.category)}&id=neq.${article.id}&is_published=eq.true&limit=3&select=id,title,excerpt,slug,category`,
 {
 headers:{
 apikey:SUPABASE_ANON_KEY,
@@ -325,15 +495,17 @@ Authorization:"Bearer "+SUPABASE_ANON_KEY
 }
 );
 
+if(!res.ok) throw new Error(`HTTP ${res.status}`);
+
 const list = await res.json();
 
 document.getElementById("relatedGrid").innerHTML =
 list.map(a=>`
 <div
 class="related-card"
-onclick="location.href='article.html?id=${a.id}'">
-<h3>${esc(a.judul)}</h3>
-<p>${esc(a.ringkasan || "")}</p>
+onclick="location.href='article.html?slug=${encodeURIComponent(a.slug)}'">
+<h3>${esc(a.title)}</h3>
+<p>${esc(a.excerpt || "")}</p>
 </div>
 `).join("");
 
