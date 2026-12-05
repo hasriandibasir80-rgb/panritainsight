@@ -145,10 +145,14 @@ function bukaArtikel(id){
   document.getElementById("modalJudul").textContent=a.judul;
   document.getElementById("modalMeta").textContent=`Oleh ${a.penulis} • ${a.tanggal} • Status: ${a.status}`;
   const img=document.getElementById("modalGambar"); if(a.gambar){img.src=a.gambar; img.hidden=false;} else img.hidden=true;
-  document.getElementById("modalIsi").innerHTML=a.isi.map(p=>`<p>${esc(p)}</p>`).join("");
+  document.getElementById("modalIsi").innerHTML=a.isi.map(p=>`<p>${esc(p)}</p>`).join("") +
+    `<div style="margin-top:20px;padding-top:16px;border-top:1px solid #e5e7eb">` +
+    `<a href="pages/article.html?slug=${encodeURIComponent(a.slug)}" class="btn btn-primary" style="display:inline-block;padding:10px 20px;text-decoration:none">📖 Baca di Halaman Penuh</a>` +
+    `</div>`;
   document.getElementById("modalTag").textContent=a.tag||"-";
   document.getElementById("modal").hidden=false;
 }
+
 const slideBox=document.getElementById("slideBox"), slideDots=document.getElementById("slideDots");
 function renderSlider(){
   const pilihan=artikelTayang().slice(0,3); if(!pilihan.length) return;
