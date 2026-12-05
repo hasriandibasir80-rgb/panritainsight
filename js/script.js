@@ -9,7 +9,7 @@ const TOKOH = [
 ];
 
 const DOKUMEN = {
-pedoman:{judul:"Pedoman Media Siber",isi:"<p>Tabloid Panrita Insight berpegang pada kode etik jurnalistik, Undang-Undang Pers, dan Pedoman Media Siber.</p>"},
+pedoman:{judul:"Pedoman Media Siber",isi:"<p>MO Panrita Insight berpegang pada kode etik jurnalistik, Undang-Undang Pers, dan Pedoman Media Siber.</p>"},
 privasi:{judul:"Kebijakan Privasi",isi:"<p>Kami hanya mengumpulkan data yang diperlukan. Data tidak diperjualbelikan.</p>"},
 disclaimer:{judul:"Disclaimer",isi:"<p>Artikel disajikan untuk informasi dan edukasi. Opini penulis adalah tanggung jawab penulis.</p>"}
 };
