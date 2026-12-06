@@ -12,15 +12,12 @@
 <link rel="canonical" href="https://panritainsight.online/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<!-- ✏️ 1. path CSS -->
 <link rel="stylesheet" href="../css/style.css">
 <style>.brand-logo{height:66px;width:auto;display:block;border-radius:8px}.brand{gap:12px}@media(max-width:560px){.brand-logo{height:52px}}</style>
 </head>
 <body>
 <header class="masthead"><div class="masthead-inner">
-<!-- ✏️ 2. link brand ke index -->
 <a class="brand" href="../index.html"><img src="../images/logo-panrita.png" alt="Tabloid Panrita Insight" class="brand-logo"><span><small>TABLOID</small><strong>Panrita <em>Insight</em></strong><span class="tagline">Melihat Lebih Jauh, Mengungkap Lebih Dalam</span></span></a>
-<!-- ✏️ 3. tombol Lihat Situs -->
 <a href="../index.html" class="btn btn-ghost">Lihat Situs</a></div></header>
 <main style="max-width:900px;margin:0 auto;padding:24px 20px">
 <h1 style="font-size:28px">Panel Redaksi</h1>
@@ -31,22 +28,20 @@
 <section id="panelSection" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Kelola Artikel</h2><button class="btn btn-ghost" id="logoutBtn" type="button">Keluar</button></div>
 <div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">-</strong><span>Supabase</span></div></div>
-<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="Olah Raga">Olah Raga</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Foto Berita (Cloudinary) <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div><img id="fotoPreview" class="preview-img" alt="Preview foto"></label><input type="hidden" id="aGambar"><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
+<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="olahraga">Olah Raga</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Foto Berita (Cloudinary) <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div><img id="fotoPreview" class="preview-img" alt="Preview foto"></label><input type="hidden" id="aGambar"><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
 <h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
 <p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
 </section>
-  <!-- ====== SECTION BARU: KELOLA BREAKING NEWS ====== -->
+
+<!-- ====== SECTION: KELOLA BREAKING NEWS ====== -->
 <section id="breakingSection" style="margin-top:40px;padding-top:20px;border-top:2px solid #e5e7eb">
   <h2 style="font-size:24px;margin-bottom:16px">Kelola Breaking News</h2>
   <p class="note">Breaking news tampil berjalan di ticker beranda. Hanya yang "Aktif" yang ditampilkan.</p>
-  
-  <!-- Form Breaking News -->
   <form id="breakingForm" style="margin-top:20px">
     <label style="display:block;margin-bottom:12px">
       <strong>Teks Breaking News</strong>
       <textarea id="bTeks" rows="3" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="Contoh: Drama Lima Set, SPVBC Taklukkan IPMI PANRITA B"></textarea>
     </label>
-    
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
       <label style="flex:1;min-width:200px">
         <strong>Status</strong>
@@ -55,27 +50,64 @@
           <option value="false">Nonaktif (sembunyi)</option>
         </select>
       </label>
-      
       <label style="flex:1;min-width:200px">
         <strong>Urutan</strong>
         <input type="number" id="bUrutan" value="0" min="0" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="0 = default">
       </label>
     </div>
-    
     <div style="display:flex;gap:8px">
       <button type="submit" class="btn btn-primary" style="padding:10px 20px">Simpan Breaking News</button>
       <button type="button" id="breakingBaru" class="btn btn-ghost" style="padding:10px 20px">Reset Form</button>
     </div>
     <p class="form-msg" id="breakingMsg" style="margin-top:8px"></p>
   </form>
-  
-  <!-- Daftar Breaking News -->
   <h3 style="margin-top:32px;margin-bottom:12px">Daftar Breaking News</h3>
   <div id="breakingList" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
-<!-- ✏️ 4. link kembali ke index -->
+
+<!-- ====== SECTION BARU: KELOLA VIDEO ====== -->
+<section id="videoSection" style="margin-top:40px;padding-top:20px;border-top:2px solid #e5e7eb">
+  <h2 style="font-size:24px;margin-bottom:16px">Kelola Video</h2>
+  <p class="note">Video tampil di section "VIDEO PILIHAN" beranda. Paste URL YouTube (format youtu.be atau youtube.com/watch).</p>
+  <form id="videoForm" style="margin-top:20px">
+    <label style="display:block;margin-bottom:12px">
+      <strong>Judul Video</strong>
+      <textarea id="vJudul" rows="2" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="Contoh: Lingkungan Pendidikan Bebas Intoleransi"></textarea>
+    </label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+      <label style="flex:1;min-width:200px">
+        <strong>Kategori</strong>
+        <select id="vKategori" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+          <option value="pendidikan">Pendidikan</option>
+          <option value="umkm">UMKM</option>
+          <option value="berita">Berita</option>
+          <option value="budaya">Budaya</option>
+          <option value="teknologi">Teknologi</option>
+          <option value="olahraga">Olah Raga</option>
+          <option value="lainnya">Lainnya</option>
+        </select>
+      </label>
+      <label style="flex:2;min-width:300px">
+        <strong>URL YouTube</strong>
+        <input type="url" id="vUrl" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="https://youtu.be/KMBIlpWYTVE">
+      </label>
+    </div>
+    <label style="display:block;margin-bottom:16px">
+      <strong>Deskripsi</strong>
+      <textarea id="vDeskripsi" rows="2" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px" placeholder="Contoh: Edukasi mewujudkan sekolah dan kampus bebas intoleransi"></textarea>
+    </label>
+    <div style="display:flex;gap:8px">
+      <button type="submit" class="btn btn-primary" style="padding:10px 20px">Simpan Video</button>
+      <button type="button" id="videoBaru" class="btn btn-ghost" style="padding:10px 20px">Reset Form</button>
+    </div>
+    <p class="form-msg" id="videoMsg" style="margin-top:8px"></p>
+  </form>
+  <h3 style="margin-top:32px;margin-bottom:12px">Daftar Video</h3>
+  <div id="videoList" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<!-- ====== AKHIR SECTION KELOLA VIDEO ====== -->
+
 <p style="margin-top:24px"><a href="../index.html">&larr; Kembali ke Beranda</a></p>
 </main>
-<!-- ✏️ 5. path script -->
 <script type="module" src="../js/admin.js"></script>
 </body></html>
