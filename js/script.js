@@ -56,6 +56,62 @@ async function muatBreakingNews(){
   }catch(e){
     console.warn("Breaking news: error", e);
   }
+  // ====== [BARU] Fungsi muat video pilihan dari Supabase ======
+function ubahKeEmbedUrl(url) {
+  if (!url) return "";
+  const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? `https://youtube.com{match[1]}` : "";
+}
+
+async function muatVideo() {
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/video` +
+      `?select=id,title,category,description,video_url,created_at` +
+      `&order=created_at.desc` +
+      `&limit=4`;
+
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!res.ok) {
+      console.warn("Video: fetch gagal, pakai fallback");
+      return;
+    }
+
+    const data = await res.json();
+    const grid = document.getElementById("videoGrid");
+
+    if (grid && Array.isArray(data) && data.length > 0) {
+      grid.innerHTML = data.map(v => {
+        const embedUrl = ubahKeEmbedUrl(v.video_url);
+        const kategori = esc((v.category || "PILIHAN").toUpperCase());
+        const judul = esc(v.title || "");
+        const deskripsi = esc(v.description || "");
+
+        return `
+          <div class="video-box">
+            <p class="video-label">VIDEO &bull; ${kategori}</p>
+            <h3>${judul}</h3>
+            ${embedUrl ? `
+              <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;margin:10px 0;">
+                <iframe src="${embedUrl}" title="${judul}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+              </div>
+            ` : ""}
+            <p>${deskripsi}</p>
+          </div>
+        `;
+      }).join("");
+    }
+  } catch (e) {
+    console.warn("Video: error", e);
+  }
+}
+
 }
 
 async function muatDariSupabase(){
