@@ -30,7 +30,7 @@ function formatTanggalIndo(iso){
   return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ====== [BARU] Fungsi muat breaking news dari Supabase ======
+// ====== FUNGSI BREAKING NEWS ======
 async function muatBreakingNews(){
   try{
     const url = `${SUPABASE_URL}/rest/v1/breaking_news` +
@@ -56,11 +56,14 @@ async function muatBreakingNews(){
   }catch(e){
     console.warn("Breaking news: error", e);
   }
-  // ====== [BARU] Fungsi muat video pilihan dari Supabase ======
+}
+// ====== AKHIR FUNGSI BREAKING NEWS ======
+
+// ====== [BARU] FUNGSI VIDEO — DIPISAH DARI muatBreakingNews ======
 function ubahKeEmbedUrl(url) {
   if (!url) return "";
   const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
- return match ? "https://youtube.com/embed/" + match[1] : "";
+  return match ? "https://youtube.com/embed/" + match[1] : "";
 }
 
 async function muatVideo() {
@@ -106,13 +109,14 @@ async function muatVideo() {
           </div>
         `;
       }).join("");
+    } else if (grid) {
+      grid.innerHTML = `<p style="text-align:center;padding:40px;color:#6b7280">Belum ada video.</p>`;
     }
   } catch (e) {
     console.warn("Video: error", e);
   }
 }
-
-}
+// ====== AKHIR FUNGSI VIDEO ======
 
 async function muatDariSupabase(){
   statusMuat = "loading";
@@ -161,7 +165,7 @@ async function muatDariSupabase(){
 
 function artikelTayang(){ return artikel.filter(a=>a.status==="terbit"); }
 
-// ====== [BERUBAH] Ticker default jadi placeholder singkat ======
+// ====== Ticker default ======
 document.getElementById("tickerTeks").textContent = "BREAKING: Memuat berita terkini...";
 
 const grid=document.getElementById("beritaGrid"), emptyEl=document.getElementById("beritaEmpty");
@@ -195,6 +199,7 @@ function renderHero(){
   document.getElementById("heroLead").textContent = utama.ringkasan;
   document.getElementById("heroBaca").onclick = ()=> bukaArtikel(utama.id);
 }
+
 function bukaArtikel(id){
   const a=artikel.find(x=>String(x.id)===String(id)); if(!a) return;
   document.getElementById("modalKategori").textContent=LABEL[a.kategori]||a.kategori;
@@ -222,11 +227,14 @@ function renderSlider(){
 document.getElementById("slidePrev").addEventListener("click",()=>{slideIndex--;renderSlider();});
 document.getElementById("slideNext").addEventListener("click",()=>{slideIndex++;renderSlider();});
 setInterval(()=>{slideIndex++;renderSlider();},9000);
+
 function renderPopuler(){
   document.getElementById("populerList").innerHTML = artikelTayang().slice(0,5).map(a=>`<li><a href="#" data-baca="${a.id}">${esc(a.judul)}</a><span>${esc(LABEL[a.kategori])}</span></li>`).join("");
   document.querySelectorAll("#populerList [data-baca]").forEach(x=>x.addEventListener("click",e=>{e.preventDefault();bukaArtikel(x.dataset.baca);}));
 }
+
 function renderTokoh(){ document.getElementById("tokohGrid").innerHTML = TOKOH.map(t=>`<div class="tokoh-card"><div class="tokoh-foto">${t.inisial}</div><div><strong>${esc(t.nama)}</strong><span>${esc(t.peran)}</span><p>${esc(t.cerita)}</p></div></div>`).join(""); }
+
 document.querySelectorAll("#filterBerita button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#filterBerita button").forEach(x=>x.classList.remove("active"));b.classList.add("active");filterAktif=b.dataset.filter;renderBerita();}));
 document.querySelectorAll("[data-nav-kategori]").forEach(a=>a.addEventListener("click",()=>{filterAktif=a.dataset.navKategori;document.querySelectorAll("#filterBerita button").forEach(x=>x.classList.toggle("active",x.dataset.filter===filterAktif));renderBerita();}));
 document.querySelectorAll("[data-ke]").forEach(b=>b.addEventListener("click",()=>{filterAktif=b.dataset.ke;document.querySelectorAll("#filterBerita button").forEach(x=>x.classList.toggle("active",x.dataset.filter===filterAktif));renderBerita();document.getElementById("berita").scrollIntoView({behavior:"smooth"});}));
@@ -236,6 +244,7 @@ document.querySelectorAll(".nav-links a").forEach(l=>l.addEventListener("click",
 const searchInput=document.getElementById("searchInput");
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();kataCari=searchInput.value.trim().toLowerCase();renderBerita();document.getElementById("berita").scrollIntoView({behavior:"smooth"});});
 searchInput.addEventListener("input",()=>{kataCari=searchInput.value.trim().toLowerCase();renderBerita();});
+
 function tutup(id){document.getElementById(id).hidden=true;}
 document.getElementById("modalClose").addEventListener("click",()=>tutup("modal"));
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")tutup("modal");});
@@ -244,16 +253,17 @@ document.getElementById("docModal").addEventListener("click",e=>{if(e.target.id=
 document.querySelectorAll(".footer-link").forEach(b=>b.addEventListener("click",()=>{const d=DOKUMEN[b.dataset.doc];document.getElementById("docJudul").textContent=d.judul;document.getElementById("docIsi").innerHTML=d.isi;document.getElementById("docModal").hidden=false;}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){tutup("modal");tutup("docModal");}});
 document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("newsletterMsg").textContent=`Terima kasih! Email ${document.getElementById("newsletterEmail").value} sudah dicatat (demo — hubungkan ke layanan email saat sudah online).`;e.target.reset();});
+
 async function salinTeks(teks, el){ try{ await navigator.clipboard.writeText(teks); el.textContent="Berhasil disalin! Tempelkan ke WhatsApp / email redaksi."; }catch{ el.textContent="Salin manual: "+teks; } }
 document.getElementById("kontakForm").addEventListener("submit",e=>{e.preventDefault();const teks=`PESAN UNTUK REDAKSI PANRITA INSIGHT\nNama: ${document.getElementById("kontakNama").value}\nKontak: ${document.getElementById("kontakEmail").value}\nJenis: ${document.getElementById("kontakJenis").value}\n\n${document.getElementById("kontakIsi").value}`;salinTeks(teks, document.getElementById("kontakMsg"));});
 
-// ====== [BERUBAH] renderSemua sekarang juga panggil muatBreakingNews ======
+// ====== renderSemua ======
 function renderSemua(){ 
   renderBerita(); 
   renderSlider(); 
   renderPopuler(); 
   renderTokoh();
-  muatBreakingNews(); // [BARU] Muat breaking news dari Supabase
+  muatBreakingNews();
   muatVideo();
 }
 (async ()=>{ await muatDariSupabase(); renderSemua(); })();
