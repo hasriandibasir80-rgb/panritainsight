@@ -25,6 +25,10 @@ let editId = null;
 let session = null;
 let breakingList = [];
 let editBreakingId = null;
+// ====== [BARU] State untuk video ======
+let videoList = [];
+let editVideoId = null;
+// ====== AKHIR state video ======
 
 function slugify(text) {
   return String(text || "").toLowerCase().trim().normalize("NFD")
@@ -147,8 +151,112 @@ function resetBreakingForm() {
   const msg = document.getElementById("breakingMsg");
   if (msg) msg.textContent = "Mode breaking news baru.";
 }
-
 // ====== AKHIR BREAKING NEWS ======
+
+// ====== [BARU] CRUD VIDEO ======
+async function muatVideoAdmin() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/video?select=*&order=created_at.desc`,
+      { headers: authHeaders() }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    videoList = (await res.json()) || [];
+    renderVideoList();
+  } catch (err) {
+    console.error("Gagal muat video:", err);
+    const el = document.getElementById("videoList");
+    if (el) el.innerHTML = "<p>Gagal memuat video.</p>";
+  }
+}
+
+function renderVideoList() {
+  const listEl = document.getElementById("videoList");
+  if (!listEl) return;
+  if (!videoList.length) { listEl.innerHTML = "<p>Belum ada video.</p>"; return; }
+  listEl.innerHTML = videoList.map(v => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+      <div style="flex:1;min-width:200px">
+        <strong>${esc(v.title)}</strong>
+        <div style="font-size:12px;color:#6b7280;margin-top:4px">
+          ID: ${v.id} • Kategori: ${esc(v.category || "-")} • URL: ${esc(v.video_url || "-")}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" data-edit-v="${v.id}" style="padding:6px 12px;background:#3b82f6;color:white;border:none;border-radius:4px;cursor:pointer">Edit</button>
+        <button type="button" data-del-v="${v.id}" style="padding:6px 12px;background:#ef4444;color:white;border:none;border-radius:4px;cursor:pointer">Hapus</button>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-edit-v]").forEach(btn => btn.addEventListener("click", () => {
+    const v = videoList.find(x => String(x.id) === btn.dataset.editV);
+    if (!v) return;
+    editVideoId = v.id;
+    document.getElementById("vJudul").value = v.title || "";
+    document.getElementById("vKategori").value = v.category || "lainnya";
+    document.getElementById("vUrl").value = v.video_url || "";
+    document.getElementById("vDeskripsi").value = v.description || "";
+    const msg = document.getElementById("videoMsg");
+    if (msg) msg.textContent = "Mode edit: ubah lalu Simpan.";
+    window.scrollTo({ top: document.getElementById("videoSection").offsetTop, behavior: "smooth" });
+  }));
+
+  document.querySelectorAll("[data-del-v]").forEach(btn => btn.addEventListener("click", async () => {
+    if (!confirm("Hapus video ini?")) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/video?id=eq.${btn.dataset.delV}`, {
+        method: "DELETE", headers: authHeaders()
+      });
+      if (!res.ok) throw new Error("Gagal hapus");
+      await muatVideoAdmin();
+    } catch (err) { alert(err.message); }
+  }));
+}
+
+function resetVideoForm() {
+  editVideoId = null;
+  const form = document.getElementById("videoForm");
+  if (form) form.reset();
+  const msg = document.getElementById("videoMsg");
+  if (msg) msg.textContent = "Mode video baru.";
+}
+
+const videoForm = document.getElementById("videoForm");
+if (videoForm) videoForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const judul = document.getElementById("vJudul").value.trim();
+  const url = document.getElementById("vUrl").value.trim();
+  if (!judul || !url) {
+    document.getElementById("videoMsg").textContent = "Judul dan URL wajib diisi.";
+    return;
+  }
+  const payload = {
+    title: judul,
+    category: document.getElementById("vKategori").value,
+    video_url: url,
+    description: document.getElementById("vDeskripsi").value.trim()
+  };
+  try {
+    let res;
+    if (editVideoId) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/video?id=eq.${editVideoId}`, {
+        method: "PATCH", headers: { ...authHeaders(), Prefer: "return=representation" }, body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/video`, {
+        method: "POST", headers: { ...authHeaders(), Prefer: "return=representation" }, body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.message || "Gagal simpan"); }
+    document.getElementById("videoMsg").textContent = "Video berhasil disimpan.";
+    resetVideoForm();
+    await muatVideoAdmin();
+  } catch (err) { document.getElementById("videoMsg").textContent = err.message; }
+});
+
+const videoBaruBtn = document.getElementById("videoBaru");
+if (videoBaruBtn) videoBaruBtn.addEventListener("click", resetVideoForm);
+// ====== AKHIR CRUD VIDEO ======
 
 function formatTanggal(value) {
   if (!value) return "-";
@@ -311,7 +419,7 @@ if (loginForm) loginForm.addEventListener("submit", async e => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error_description || data.msg || "Login gagal");
     simpanSession(data);
-    await muatDariSupabase(); renderAdmin(); muatBreakingAdmin();
+    await muatDariSupabase(); renderAdmin(); muatBreakingAdmin(); muatVideoAdmin();
   } catch (err) { if (msgEl) msgEl.textContent = err.message; }
 });
 
@@ -320,5 +428,5 @@ if (logoutBtn) logoutBtn.addEventListener("click", () => simpanSession(null));
 
 (async () => {
   await muatDariSupabase();
-  if (session) { renderAdmin(); muatBreakingAdmin(); }
+  if (session) { renderAdmin(); muatBreakingAdmin(); muatVideoAdmin(); }
 })();
