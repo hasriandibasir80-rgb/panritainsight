@@ -252,7 +252,8 @@ function renderSemua(){
   renderBerita(); 
   renderSlider(); 
   renderPopuler(); 
-  renderTokoh(); 
+  renderTokoh();
   muatBreakingNews(); // [BARU] Muat breaking news dari Supabase
+  muatVideo();
 }
 (async ()=>{ await muatDariSupabase(); renderSemua(); })();
