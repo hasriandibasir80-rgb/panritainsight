@@ -60,7 +60,7 @@ async function muatBreakingNews(){
 function ubahKeEmbedUrl(url) {
   if (!url) return "";
   const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  return match ? `https://youtube.com{match[1]}` : "";
+ return match ? "https://youtube.com" + match[1] : "";
 }
 
 async function muatVideo() {
