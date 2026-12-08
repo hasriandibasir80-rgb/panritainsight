@@ -25,10 +25,11 @@ let editId = null;
 let session = null;
 let breakingList = [];
 let editBreakingId = null;
-// ====== [BARU] State untuk video ======
 let videoList = [];
 let editVideoId = null;
-// ====== AKHIR state video ======
+// ====== [BARU] State untuk galeri gambar ======
+let galeriUrls = [];
+// ====== AKHIR state galeri ======
 
 function slugify(text) {
   return String(text || "").toLowerCase().trim().normalize("NFD")
@@ -153,7 +154,7 @@ function resetBreakingForm() {
 }
 // ====== AKHIR BREAKING NEWS ======
 
-// ====== [BARU] CRUD VIDEO ======
+// ====== CRUD VIDEO ======
 async function muatVideoAdmin() {
   try {
     const res = await fetch(
@@ -258,6 +259,103 @@ const videoBaruBtn = document.getElementById("videoBaru");
 if (videoBaruBtn) videoBaruBtn.addEventListener("click", resetVideoForm);
 // ====== AKHIR CRUD VIDEO ======
 
+// ====== [BARU] GALERI GAMBAR MULTI-UPLOAD ======
+function renderGaleriPreview() {
+  const galeriPreview = document.getElementById("galeriPreview");
+  const galeriUrlsInput = document.getElementById("aGaleriUrls");
+  if (!galeriPreview) return;
+  
+  galeriPreview.innerHTML = galeriUrls.map((url, i) => `
+    <div style="position:relative;width:100px;height:100px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+      <img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover" alt="Galeri ${i + 1}">
+      <button type="button" data-hapus-galeri="${i}" style="position:absolute;top:4px;right:4px;background:#ef4444;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1">×</button>
+    </div>
+  `).join("");
+
+  // Update hidden input dengan JSON array
+  if (galeriUrlsInput) galeriUrlsInput.value = JSON.stringify(galeriUrls);
+
+  // Event listener untuk tombol hapus
+  galeriPreview.querySelectorAll("[data-hapus-galeri]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.hapusGaleri);
+      galeriUrls.splice(idx, 1);
+      renderGaleriPreview();
+    });
+  });
+}
+
+function resetGaleri() {
+  galeriUrls = [];
+  const gp = document.getElementById("galeriPreview");
+  if (gp) gp.innerHTML = "";
+  const gu = document.getElementById("aGaleriUrls");
+  if (gu) gu.value = "[]";
+  const gs = document.getElementById("uploadGaleriStatus");
+  if (gs) gs.textContent = "";
+  const gEl = document.getElementById("aGaleri");
+  if (gEl) gEl.value = "";
+}
+
+function loadGaleriEdit(urlsJson) {
+  try {
+    galeriUrls = urlsJson ? JSON.parse(urlsJson) : [];
+    if (!Array.isArray(galeriUrls)) galeriUrls = [];
+  } catch {
+    galeriUrls = [];
+  }
+  renderGaleriPreview();
+}
+
+const uploadGaleriBtn = document.getElementById("uploadGaleriBtn");
+const galeriEl = document.getElementById("aGaleri");
+const galeriStatus = document.getElementById("uploadGaleriStatus");
+
+if (uploadGaleriBtn && galeriEl) {
+  uploadGaleriBtn.addEventListener("click", async () => {
+    const files = galeriEl.files;
+    if (!files || files.length === 0) {
+      if (galeriStatus) galeriStatus.textContent = "Pilih file dulu.";
+      return;
+    }
+
+    // Cek batas 10 gambar
+    if (galeriUrls.length + files.length > 10) {
+      if (galeriStatus) galeriStatus.textContent = `Maksimal 10 gambar. Sudah ada ${galeriUrls.length}, mau tambah ${files.length}.`;
+      return;
+    }
+
+    if (galeriStatus) galeriStatus.textContent = `Mengupload 0/${files.length}...`;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (file.size > 2 * 1024 * 1024) {
+        if (galeriStatus) galeriStatus.textContent = `${file.name} terlalu besar (maks 2MB). Dilewati.`;
+        continue;
+      }
+
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", CLOUDINARY_PRESET);
+
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error("Upload gagal");
+        galeriUrls.push(data.secure_url);
+        renderGaleriPreview();
+        if (galeriStatus) galeriStatus.textContent = `Mengupload ${i + 1}/${files.length}...`;
+      } catch {
+        if (galeriStatus) galeriStatus.textContent = `${file.name} gagal diupload.`;
+      }
+    }
+
+    if (galeriStatus) galeriStatus.textContent = `Selesai! ${galeriUrls.length} gambar di galeri.`;
+    galeriEl.value = ""; // Reset input file
+  });
+}
+// ====== AKHIR GALERI GAMBAR ======
+
 function formatTanggal(value) {
   if (!value) return "-";
   const d = new Date(value);
@@ -292,6 +390,8 @@ function renderAdmin() {
     document.getElementById("aIsi").value = a.content || "";
     document.getElementById("aTag").value = a.tags || "";
     document.getElementById("aGambar").value = a.image_url || "";
+    // [BARU] Load galeri saat edit
+    loadGaleriEdit(a.image_urls);
     const s = document.getElementById("aStatus"); if (s) s.value = a.is_published ? "terbit" : "draft";
     const t = document.getElementById("aTanggal"); if (t) t.value = a.publish_date ? String(a.publish_date).slice(0, 10) : "";
     const pv = document.getElementById("fotoPreview");
@@ -318,6 +418,8 @@ function resetFormBaru() {
   const pv = document.getElementById("fotoPreview"); if (pv) pv.classList.remove("show");
   const msg = document.getElementById("adminMsg"); if (msg) msg.textContent = "Mode artikel baru.";
   const up = document.getElementById("uploadStatus"); if (up) up.textContent = "";
+  // [BARU] Reset galeri juga
+  resetGaleri();
 }
 
 const fotoEl = document.getElementById("aFoto");
@@ -352,6 +454,8 @@ if (adminForm) adminForm.addEventListener("submit", async e => {
     title, slug: slugify(title), category: document.getElementById("aKategori").value,
     author: document.getElementById("aPenulis").value, excerpt: document.getElementById("aRingkasan").value,
     content: document.getElementById("aIsi").value, image_url: document.getElementById("aGambar").value || null,
+    // [BARU] Simpan galeri sebagai JSON array
+    image_urls: document.getElementById("aGaleriUrls").value || "[]",
     tags: document.getElementById("aTag").value, publish_date: tglVal || null,
     is_published: status === "terbit"
   };
