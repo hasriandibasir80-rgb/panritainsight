@@ -50,7 +50,6 @@ font-size:14px;
 margin-bottom:8px;
 }
 
-/* [BARU] Style untuk counter terpisah */
 .article-view-count{
 color:#1e3a5f;
 font-size:14px;
@@ -228,12 +227,14 @@ Memuat artikel...
 
 <div class="article-meta" id="meta"></div>
 
-<!-- [BARU] Counter terpisah yang lebih menonjol -->
 <p class="article-view-count" id="viewCount"></p>
 
 </div>
 
 <img id="gambar" class="article-image" hidden>
+
+<!-- [BARU] Container untuk Galeri Foto -->
+<div id="galleryContainer" hidden></div>
 
 <div id="isi" class="article-content"></div>
 
@@ -258,7 +259,6 @@ Memuat artikel...
 
 </main>
 
-<!-- [BARU] Script dipisah ke file article.js -->
 <script type="module" src="../js/article.js"></script>
 
 </body>
