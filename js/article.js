@@ -48,11 +48,10 @@ function getCategoryColor(cat) {
   return colors[cat] || "#c62828";
 }
 
-// ====== [BARU] Counter Pembaca ======
+// ====== Counter Pembaca ======
 function incrementView(articleId) {
-  // Cek sessionStorage — hanya increment 1x per session per artikel
   const viewedKey = `viewed_article_${articleId}`;
-  if (sessionStorage.getItem(viewedKey)) return; // Sudah pernah dilihat di session ini
+  if (sessionStorage.getItem(viewedKey)) return;
 
   fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_view`, {
     method: "POST",
@@ -65,7 +64,7 @@ function incrementView(articleId) {
   })
     .then(res => {
       if (res.ok) {
-        sessionStorage.setItem(viewedKey, "true"); // Tandai sudah di-view
+        sessionStorage.setItem(viewedKey, "true");
         console.log(`View count incremented for article ${articleId}`);
       } else {
         console.warn("Gagal increment view count");
@@ -74,6 +73,50 @@ function incrementView(articleId) {
     .catch(err => console.warn("Error increment view:", err));
 }
 // ====== AKHIR Counter Pembaca ======
+
+// ====== [BARU] Lightbox untuk Gallery ======
+function openLightbox(url) {
+  // Hapus lightbox lama jika ada
+  const existing = document.getElementById("lightbox");
+  if (existing) existing.remove();
+
+  const lightbox = document.createElement("div");
+  lightbox.id = "lightbox";
+  lightbox.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:20px;box-sizing:border-box";
+
+  const img = document.createElement("img");
+  img.src = url;
+  img.style.cssText = "max-width:95%;max-height:95%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,0.5)";
+  img.alt = "Foto diperbesar";
+
+  const closeBtn = document.createElement("button");
+  closeBtn.innerHTML = "×";
+  closeBtn.style.cssText = "position:absolute;top:20px;right:20px;background:white;border:none;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer;font-weight:bold;color:#1e3a5f;box-shadow:0 2px 8px rgba(0,0,0,0.3)";
+  closeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lightbox.remove();
+  });
+
+  lightbox.appendChild(img);
+  lightbox.appendChild(closeBtn);
+
+  // Klik di luar gambar untuk tutup
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) lightbox.remove();
+  });
+
+  // Tekan ESC untuk tutup
+  const escHandler = (e) => {
+    if (e.key === "Escape") {
+      lightbox.remove();
+      document.removeEventListener("keydown", escHandler);
+    }
+  };
+  document.addEventListener("keydown", escHandler);
+
+  document.body.appendChild(lightbox);
+}
+// ====== AKHIR Lightbox ======
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("slug");
@@ -133,7 +176,7 @@ function renderArticle(a) {
   document.getElementById("loading").hidden = true;
   document.getElementById("articleBox").hidden = false;
 
-  // [BARU] Increment view count
+  // Increment view count
   incrementView(a.id);
 
   document.getElementById("kategori").textContent =
@@ -145,92 +188,87 @@ function renderArticle(a) {
   document.getElementById("judul").textContent =
     a.title;
 
-  // [BARU] Tampilkan view count di meta
+  // Tampilkan view count di meta
   const viewCount = a.view_count || 0;
   document.getElementById("meta").textContent =
     `Oleh ${a.author || "Redaksi"} • ${formatTanggal(a.publish_date || a.created_at)} • 👁️ ${viewCount} pembaca`;
 
-  // [BARU] Tampilkan view count di elemen terpisah
+  // Tampilkan view count di elemen terpisah
   const viewEl = document.getElementById("viewCount");
   if (viewEl) {
     viewEl.textContent = `👁️ ${viewCount} orang telah membaca artikel ini`;
   }
 
+  // Gambar utama
   if (a.image_url) {
     const img = document.getElementById("gambar");
     img.src = a.image_url;
     img.hidden = false;
   }
 
-  const isiContainer =
-    document.getElementById("isi");
+  // ====== [BARU] Render Gallery ======
+  let galleryUrls = [];
+  try {
+    galleryUrls = a.image_urls ? JSON.parse(a.image_urls) : [];
+    if (!Array.isArray(galleryUrls)) galleryUrls = [];
+  } catch {
+    galleryUrls = [];
+  }
 
-  const isiArray =
-    Array.isArray(a.content)
-      ? a.content
-      : String(a.content || "")
-          .split(/\n\s*\n/)
-          .filter(Boolean);
+  // Hapus gambar utama dari gallery (jika ada duplikat)
+  galleryUrls = galleryUrls.filter(url => url !== a.image_url);
 
-  isiContainer.innerHTML =
-    isiArray.map(p => `<p>${esc(p)}</p>`).join("");
+  const galleryContainer = document.getElementById("galleryContainer");
+  if (galleryContainer && galleryUrls.length > 0) {
+    galleryContainer.innerHTML = `
+      <h3 style="margin:30px 0 15px 0;font-size:20px;color:#1e3a5f;border-bottom:2px solid #e5e7eb;padding-bottom:8px">📷 Galeri Foto (${galleryUrls.length})</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+        ${galleryUrls.map((url, i) => `
+          <div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:zoom-in;border:1px solid #e5e7eb;transition:transform 0.2s" 
+               onmouseover="this.style.transform='scale(1.03)'" 
+               onmouseout="this.style.transform='scale(1)'"
+               onclick="openLightbox('${esc(url)}')">
+            <img src="${esc(url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" alt="Foto galeri ${i + 1}">
+          </div>
+        `).join("")}
+      </div>
+    `;
+    galleryContainer.hidden = false;
+  } else if (galleryContainer) {
+    galleryContainer.hidden = true;
+  }
+  // ====== AKHIR Gallery ======
 
-  const tags =
-    String(a.tags || "")
-      .split(",")
-      .map(t => t.trim())
-      .filter(Boolean);
+  // Isi artikel
+  const isiContainer = document.getElementById("isi");
+  const isiArray = Array.isArray(a.content)
+    ? a.content
+    : String(a.content || "").split(/\n\s*\n/).filter(Boolean);
+  isiContainer.innerHTML = isiArray.map(p => `<p>${esc(p)}</p>`).join("");
 
+  // Tags
+  const tags = String(a.tags || "").split(",").map(t => t.trim()).filter(Boolean);
   document.getElementById("tags").innerHTML =
-    tags.map(tag =>
-      `<span class="article-tag">#${esc(tag)}</span>`
-    ).join("");
+    tags.map(tag => `<span class="article-tag">#${esc(tag)}</span>`).join("");
 
   updateSEO(a);
   setupShareButtons(a);
 }
 
 function updateSEO(a) {
-  document.title =
-    `${a.title} | Panrita Insight`;
-
-  document.getElementById("metaDescription")
-    .setAttribute(
-      "content",
-      a.excerpt || ""
-    );
-
-  document.getElementById("ogTitle")
-    .setAttribute(
-      "content",
-      a.title
-    );
-
-  document.getElementById("ogDescription")
-    .setAttribute(
-      "content",
-      a.excerpt || ""
-    );
-
-  document.getElementById("ogImage")
-    .setAttribute(
-      "content",
-      a.image_url || ""
-    );
-
-  document.getElementById("ogUrl")
-    .setAttribute(
-      "content",
-      window.location.href
-    );
+  document.title = `${a.title} | Panrita Insight`;
+  document.getElementById("metaDescription").setAttribute("content", a.excerpt || "");
+  document.getElementById("ogTitle").setAttribute("content", a.title);
+  document.getElementById("ogDescription").setAttribute("content", a.excerpt || "");
+  document.getElementById("ogImage").setAttribute("content", a.image_url || "");
+  document.getElementById("ogUrl").setAttribute("content", window.location.href);
 }
 
 function setupShareButtons(a) {
   const artikelUrl = window.location.href;
   const shareText = encodeURIComponent(`${a.title}\n\n${a.excerpt || ""}\n\n${artikelUrl}`);
 
-  document.getElementById("shareWa").href =
-    `https://wa.me/?text=${shareText}`;
+  document.getElementById("shareWa").href = `https://wa.me/?text=${shareText}`;
 
   document.getElementById("copyLinkBtn").addEventListener("click", async () => {
     try {
@@ -262,9 +300,7 @@ async function loadRelated(article) {
 
     document.getElementById("relatedGrid").innerHTML =
       list.map(a => `
-        <div
-          class="related-card"
-          onclick="location.href='article.html?slug=${encodeURIComponent(a.slug)}'">
+        <div class="related-card" onclick="location.href='article.html?slug=${encodeURIComponent(a.slug)}'">
           <h3>${esc(a.title)}</h3>
           <p>${esc(a.excerpt || "")}</p>
         </div>
