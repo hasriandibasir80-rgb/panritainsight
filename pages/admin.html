@@ -28,7 +28,31 @@
 <section id="panelSection" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Kelola Artikel</h2><button class="btn btn-ghost" id="logoutBtn" type="button">Keluar</button></div>
 <div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">-</strong><span>Supabase</span></div></div>
-<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="olahraga">Olah Raga</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label><label>Foto Berita (Cloudinary) <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div><img id="fotoPreview" class="preview-img" alt="Preview foto"></label><input type="hidden" id="aGambar"><label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
+<form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="olahraga">Olah Raga</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label>
+
+<!-- ====== GAMBAR UTAMA (thumbnail beranda) ====== -->
+<label>
+  <strong>Gambar Utama (untuk thumbnail beranda)</strong>
+  <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div>
+  <img id="fotoPreview" class="preview-img" alt="Preview foto">
+</label>
+<input type="hidden" id="aGambar">
+
+<!-- ====== [BARU] GALERI GAMBAR (tampil di halaman artikel) ====== -->
+<label style="margin-top:20px;display:block">
+  <strong>Galeri Gambar (tampil di halaman artikel, maks 10 gambar)</strong>
+  <p class="note" style="margin:4px 0 10px 0">Pilih beberapa file sekaligus (Ctrl+klik / Shift+klik), lalu klik "Upload ke Galeri". Setiap gambar akan di-upload ke Cloudinary.</p>
+  <div class="upload-row">
+    <input type="file" id="aGaleri" accept="image/*" multiple>
+    <button type="button" id="uploadGaleriBtn" class="btn btn-ghost" style="margin-left:8px;padding:6px 12px">Upload ke Galeri</button>
+    <span id="uploadGaleriStatus"></span>
+  </div>
+  <div id="galeriPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+</label>
+<input type="hidden" id="aGaleriUrls" value="[]">
+<!-- ====== AKHIR GALERI GAMBAR ====== -->
+
+<label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
 <h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
 <p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
 </section>
@@ -65,7 +89,7 @@
   <div id="breakingList" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
-<!-- ====== SECTION BARU: KELOLA VIDEO ====== -->
+<!-- ====== SECTION: KELOLA VIDEO ====== -->
 <section id="videoSection" style="margin-top:40px;padding-top:20px;border-top:2px solid #e5e7eb">
   <h2 style="font-size:24px;margin-bottom:16px">Kelola Video</h2>
   <p class="note">Video tampil di section "VIDEO PILIHAN" beranda. Paste URL YouTube (format youtu.be atau youtube.com/watch).</p>
