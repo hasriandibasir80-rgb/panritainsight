@@ -74,20 +74,19 @@ function incrementView(articleId) {
 }
 // ====== AKHIR Counter Pembaca ======
 
-// ====== [BARU] Lightbox untuk Gallery ======
-function openLightbox(url) {
-  // Hapus lightbox lama jika ada
+// ====== [UPDATE] Lightbox untuk Gallery + Caption ======
+function openLightbox(url, caption) {
   const existing = document.getElementById("lightbox");
   if (existing) existing.remove();
 
   const lightbox = document.createElement("div");
   lightbox.id = "lightbox";
-  lightbox.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:20px;box-sizing:border-box";
+  lightbox.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out;padding:20px;box-sizing:border-box";
 
   const img = document.createElement("img");
   img.src = url;
-  img.style.cssText = "max-width:95%;max-height:95%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,0.5)";
-  img.alt = "Foto diperbesar";
+  img.style.cssText = "max-width:95%;max-height:80%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,0.5)";
+  img.alt = caption || "Foto diperbesar";
 
   const closeBtn = document.createElement("button");
   closeBtn.innerHTML = "×";
@@ -98,14 +97,18 @@ function openLightbox(url) {
   });
 
   lightbox.appendChild(img);
+  if (caption) {
+    const cap = document.createElement("p");
+    cap.textContent = caption;
+    cap.style.cssText = "color:#fff;font-size:14px;font-style:italic;text-align:center;margin-top:12px;max-width:90%";
+    lightbox.appendChild(cap);
+  }
   lightbox.appendChild(closeBtn);
 
-  // Klik di luar gambar untuk tutup
   lightbox.addEventListener("click", (e) => {
     if (e.target === lightbox) lightbox.remove();
   });
 
-  // Tekan ESC untuk tutup
   const escHandler = (e) => {
     if (e.key === "Escape") {
       lightbox.remove();
@@ -116,6 +119,8 @@ function openLightbox(url) {
 
   document.body.appendChild(lightbox);
 }
+// Supaya onclick di HTML bisa memanggilnya
+window.openLightbox = openLightbox;
 // ====== AKHIR Lightbox ======
 
 const params = new URLSearchParams(location.search);
@@ -191,22 +196,39 @@ function renderArticle(a) {
   // Tampilkan view count di meta
   const viewCount = a.view_count || 0;
   document.getElementById("meta").textContent =
-    `Oleh ${a.author || "Redaksi"} • ${formatTanggal(a.publish_date || a.created_at)} • 👁️ ${viewCount} pembaca`;
+    `Oleh ${a.author || "Redaksi"} • ${formatTanggal(a.publish_date || a.created_at)} • 👁 ${viewCount} pembaca`;
 
   // Tampilkan view count di elemen terpisah
   const viewEl = document.getElementById("viewCount");
   if (viewEl) {
-    viewEl.textContent = `👁️ ${viewCount} orang telah membaca artikel ini`;
+    viewEl.textContent = `👁 ${viewCount} orang telah membaca artikel ini`;
   }
 
-  // Gambar utama
+  // ====== [UPDATE] Baca image_captions ======
+  let allCaptions = [];
+  try {
+    allCaptions = a.image_captions ? JSON.parse(a.image_captions) : [];
+    if (!Array.isArray(allCaptions)) allCaptions = [];
+  } catch { allCaptions = []; }
+
+  // Gambar utama + caption ke-0
   if (a.image_url) {
     const img = document.getElementById("gambar");
     img.src = a.image_url;
+    img.alt = allCaptions[0] || a.title;
     img.hidden = false;
+    const capUtama = document.getElementById("captionUtama");
+    if (capUtama) {
+      if (allCaptions[0]) {
+        capUtama.textContent = allCaptions[0];
+        capUtama.hidden = false;
+      } else {
+        capUtama.hidden = true;
+      }
+    }
   }
 
-  // ====== [BARU] Render Gallery ======
+  // ====== [UPDATE] Render Gallery + caption ======
   let galleryUrls = [];
   try {
     galleryUrls = a.image_urls ? JSON.parse(a.image_urls) : [];
@@ -215,21 +237,23 @@ function renderArticle(a) {
     galleryUrls = [];
   }
 
-  // Hapus gambar utama dari gallery (jika ada duplikat)
-  galleryUrls = galleryUrls.filter(url => url !== a.image_url);
+  // Pasangkan galeri dengan caption-nya (caption galeri mulai dari index 1)
+  let galleryItems = galleryUrls
+    .map((url, i) => ({ url, caption: allCaptions[i + 1] || '' }))
+    .filter(item => item.url !== a.image_url);
 
   const galleryContainer = document.getElementById("galleryContainer");
-  if (galleryContainer && galleryUrls.length > 0) {
+  if (galleryContainer && galleryItems.length > 0) {
     galleryContainer.innerHTML = `
-      <h3 style="margin:30px 0 15px 0;font-size:20px;color:#1e3a5f;border-bottom:2px solid #e5e7eb;padding-bottom:8px">📷 Galeri Foto (${galleryUrls.length})</h3>
+      <h3 style="margin:30px 0 15px 0;font-size:20px;color:#1e3a5f;border-bottom:2px solid #e5e7eb;padding-bottom:8px">📷 Galeri Foto (${galleryItems.length})</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
-        ${galleryUrls.map((url, i) => `
-          <div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:zoom-in;border:1px solid #e5e7eb;transition:transform 0.2s" 
-               onmouseover="this.style.transform='scale(1.03)'" 
-               onmouseout="this.style.transform='scale(1)'"
-               onclick="openLightbox('${esc(url)}')">
-            <img src="${esc(url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" alt="Foto galeri ${i + 1}">
-          </div>
+        ${galleryItems.map((item, i) => `
+          <figure class="gallery-item" style="margin:0;cursor:zoom-in" onclick="openLightbox('${esc(item.url)}', '${esc(item.caption)}')">
+            <div style="aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb">
+              <img src="${esc(item.url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" alt="${esc(item.caption || `Foto galeri ${i + 1}`)}">
+            </div>
+            ${item.caption ? `<figcaption>${esc(item.caption)}</figcaption>` : ''}
+          </figure>
         `).join("")}
       </div>
     `;
