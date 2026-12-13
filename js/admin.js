@@ -29,6 +29,7 @@ let videoList = [];
 let editVideoId = null;
 // ====== [BARU] State untuk galeri gambar ======
 let galeriUrls = [];
+let galeriCaptions = [];
 // ====== AKHIR state galeri ======
 
 function slugify(text) {
