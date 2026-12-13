@@ -95,6 +95,56 @@
   <button class="btn btn-primary" type="submit">Kirim ke Redaksi</button>
   <p class="form-msg" id="kontakMsg"></p>
 </form>
+ <script>
+document.getElementById('kontakForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+
+  const nama = document.getElementById('kontakNama').value.trim();
+  const kontak = document.getElementById('kontakEmail').value.trim();
+  const jenis = document.getElementById('kontakJenis').value;
+  const isi = document.getElementById('kontakIsi').value.trim();
+  const msg = document.getElementById('kontakMsg');
+  const btn = this.querySelector('button[type="submit"]');
+
+  btn.disabled = true;
+  btn.textContent = 'Mengirim...';
+  msg.textContent = 'Sedang mengirim ke redaksi...';
+  msg.style.color = '#333';
+
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/panritainsight@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: `Tulisan Baru [${jenis}] dari ${nama} - Panrita Insight`,
+        _template: 'table',
+        _captcha: 'false',
+        Nama: nama,
+        'Email / WhatsApp': kontak,
+        Jenis: jenis,
+        'Isi Pesan': isi
+      })
+    });
+
+    if(!res.ok) throw new Error('Gagal kirim');
+
+    msg.textContent = '✅ Terima kasih! Tulisanmu sudah terkirim ke Redaksi Panrita Insight.';
+    msg.style.color = 'green';
+    document.getElementById('kontakForm').reset();
+
+  } catch(err) {
+    // Cadangan kalau internet pembaca bermasalah: buka Gmail dengan isi sudah terisi
+    const subject = encodeURIComponent(`Tulisan Baru [${jenis}] dari ${nama}`);
+    const body = encodeURIComponent(`Nama: ${nama}\nKontak: ${kontak}\nJenis: ${jenis}\n\nIsi Pesan:\n${isi}`);
+    window.open(`mailto:panritainsight@gmail.com?subject=${subject}&body=${body}`, '_blank');
+    msg.textContent = '⚠️ Koneksi bermasalah, kami bukakan Gmail kamu dengan isi sudah terisi. Tinggal klik Kirim.';
+    msg.style.color = '#b45309';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Kirim ke Redaksi';
+  }
+});
+</script>   
 </main>
 <footer><div class="footer-grid"><div><h3>Panrita Insight</h3><p>Melihat Lebih Jauh, Mengungkap Lebih Dalam.<br>Dari Sulawesi untuk Indonesia.</p></div>
 <div><h4>Rubrik</h4><p>Nasional &bull; Sulawesi Insight &bull; Pendidikan &bull; Ekonomi &amp; UMKM &bull; Teknologi &amp; AI &bull; Pemerintahan &bull; Budaya &bull; Opini &bull; Tokoh Inspiratif &bull; Kesehatan &bull; Gaya Hidup</p></div>
