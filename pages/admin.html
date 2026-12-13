@@ -35,6 +35,7 @@
   <strong>Gambar Utama (untuk thumbnail beranda)</strong>
   <div class="upload-row"><input type="file" id="aFoto" accept="image/*"><span id="uploadStatus"></span></div>
   <img id="fotoPreview" class="preview-img" alt="Preview foto">
+  <input type="text" id="aCaptionUtama" placeholder="Caption untuk Gambar Utama..." style="width:100%;margin-top:8px;padding:10px;border:1px solid #ddd;border-radius:8px">
 </label>
 <input type="hidden" id="aGambar">
 
@@ -50,6 +51,7 @@
   <div id="galeriPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
 </label>
 <input type="hidden" id="aGaleriUrls" value="[]">
+<input type="hidden" id="aGaleriCaptions" value="[]">  
 <!-- ====== AKHIR GALERI GAMBAR ====== -->
 
 <label>Ringkasan <textarea id="aRingkasan" rows="2" required></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4" required></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
