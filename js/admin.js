@@ -482,6 +482,7 @@ if (adminForm) adminForm.addEventListener("submit", async e => {
     content: document.getElementById("aIsi").value, image_url: document.getElementById("aGambar").value || null,
     // [BARU] Simpan galeri sebagai JSON array
     image_urls: document.getElementById("aGaleriUrls").value || "[]",
+    image_captions: JSON.stringify([document.getElementById("aCaptionUtama")?.value?.trim() || "", ...galeriCaptions.map(c => (c || "").trim())]),
     tags: document.getElementById("aTag").value, publish_date: tglVal || null,
     is_published: status === "terbit"
   };
