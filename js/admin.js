@@ -300,23 +300,35 @@ function renderGaleriPreview() {
 
 function resetGaleri() {
   galeriUrls = [];
+  galeriCaptions = [];
   const gp = document.getElementById("galeriPreview");
   if (gp) gp.innerHTML = "";
   const gu = document.getElementById("aGaleriUrls");
   if (gu) gu.value = "[]";
+  const gc = document.getElementById("aGaleriCaptions");
+  if (gc) gc.value = "[]";
   const gs = document.getElementById("uploadGaleriStatus");
   if (gs) gs.textContent = "";
   const gEl = document.getElementById("aGaleri");
   if (gEl) gEl.value = "";
 }
 
-function loadGaleriEdit(urlsJson) {
+function loadGaleriEdit(urlsJson, captionsJson) {
   try {
     galeriUrls = urlsJson ? JSON.parse(urlsJson) : [];
     if (!Array.isArray(galeriUrls)) galeriUrls = [];
+  } catch { galeriUrls = []; }
+  try {
+    let allCaps = captionsJson ? JSON.parse(captionsJson) : [];
+    if (!Array.isArray(allCaps)) allCaps = [];
+    // Caption ke-0 adalah milik Gambar Utama, jadi galeri mulai dari index 1
+    galeriCaptions = allCaps.slice(1);
+    const capUtama = document.getElementById("aCaptionUtama");
+    if (capUtama) capUtama.value = allCaps[0] || "";
   } catch {
-    galeriUrls = [];
+    galeriCaptions = [];
   }
+  while (galeriCaptions.length < galeriUrls.length) galeriCaptions.push("");
   renderGaleriPreview();
 }
 
