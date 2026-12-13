@@ -264,24 +264,36 @@ if (videoBaruBtn) videoBaruBtn.addEventListener("click", resetVideoForm);
 function renderGaleriPreview() {
   const galeriPreview = document.getElementById("galeriPreview");
   const galeriUrlsInput = document.getElementById("aGaleriUrls");
+  const galeriCaptionsInput = document.getElementById("aGaleriCaptions");
   if (!galeriPreview) return;
   
   galeriPreview.innerHTML = galeriUrls.map((url, i) => `
-    <div style="position:relative;width:100px;height:100px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
-      <img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover" alt="Galeri ${i + 1}">
-      <button type="button" data-hapus-galeri="${i}" style="position:absolute;top:4px;right:4px;background:#ef4444;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1">×</button>
+    <div style="width:160px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff">
+      <div style="position:relative;width:100%;height:100px">
+        <img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover" alt="Galeri ${i + 1}">
+        <button type="button" data-hapus-galeri="${i}" style="position:absolute;top:4px;right:4px;background:#ef4444;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1">×</button>
+      </div>
+      <input type="text" class="input-caption-galeri" data-idx="${i}" value="${esc(galeriCaptions[i] || '')}" placeholder="Caption foto ${i + 1}..." style="width:100%;padding:8px;border:none;border-top:1px solid #eee;font-size:13px">
     </div>
   `).join("");
 
-  // Update hidden input dengan JSON array
   if (galeriUrlsInput) galeriUrlsInput.value = JSON.stringify(galeriUrls);
+  if (galeriCaptionsInput) galeriCaptionsInput.value = JSON.stringify(galeriCaptions);
 
-  // Event listener untuk tombol hapus
   galeriPreview.querySelectorAll("[data-hapus-galeri]").forEach(btn => {
     btn.addEventListener("click", () => {
       const idx = parseInt(btn.dataset.hapusGaleri);
       galeriUrls.splice(idx, 1);
+      galeriCaptions.splice(idx, 1);
       renderGaleriPreview();
+    });
+  });
+
+  galeriPreview.querySelectorAll(".input-caption-galeri").forEach(input => {
+    input.addEventListener("input", () => {
+      const idx = parseInt(input.dataset.idx);
+      galeriCaptions[idx] = input.value;
+      if (galeriCaptionsInput) galeriCaptionsInput.value = JSON.stringify(galeriCaptions);
     });
   });
 }
