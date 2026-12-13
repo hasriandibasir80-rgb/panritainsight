@@ -313,13 +313,18 @@ function resetGaleri() {
   if (gEl) gEl.value = "";
 }
 
+// ====== [FIX JSONB] Fungsi ini diperbaiki untuk handle 2 tipe data ======
+// Tipe 1: string JSON (dari hidden input saat form submit)
+// Tipe 2: array JavaScript (dari database JSONB via Supabase REST API)
 function loadGaleriEdit(urlsJson, captionsJson) {
   try {
-    galeriUrls = urlsJson ? JSON.parse(urlsJson) : [];
+    // [FIX JSONB] Cek tipe data sebelum parse
+    galeriUrls = urlsJson ? (typeof urlsJson === 'string' ? JSON.parse(urlsJson) : urlsJson) : [];
     if (!Array.isArray(galeriUrls)) galeriUrls = [];
   } catch { galeriUrls = []; }
   try {
-    let allCaps = captionsJson ? JSON.parse(captionsJson) : [];
+    // [FIX JSONB] Cek tipe data sebelum parse
+    let allCaps = captionsJson ? (typeof captionsJson === 'string' ? JSON.parse(captionsJson) : captionsJson) : [];
     if (!Array.isArray(allCaps)) allCaps = [];
     // Caption ke-0 adalah milik Gambar Utama, jadi galeri mulai dari index 1
     galeriCaptions = allCaps.slice(1);
@@ -331,6 +336,7 @@ function loadGaleriEdit(urlsJson, captionsJson) {
   while (galeriCaptions.length < galeriUrls.length) galeriCaptions.push("");
   renderGaleriPreview();
 }
+// ====== AKHIR [FIX JSONB] ======
 
 const uploadGaleriBtn = document.getElementById("uploadGaleriBtn");
 const galeriEl = document.getElementById("aGaleri");
