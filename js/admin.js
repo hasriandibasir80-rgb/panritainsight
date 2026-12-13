@@ -443,6 +443,7 @@ function resetFormBaru() {
   const pv = document.getElementById("fotoPreview"); if (pv) pv.classList.remove("show");
   const msg = document.getElementById("adminMsg"); if (msg) msg.textContent = "Mode artikel baru.";
   const up = document.getElementById("uploadStatus"); if (up) up.textContent = "";
+  const capU = document.getElementById("aCaptionUtama"); if (capU) capU.value = "";
   // [BARU] Reset galeri juga
   resetGaleri();
 }
