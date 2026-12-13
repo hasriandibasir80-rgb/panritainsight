@@ -416,7 +416,7 @@ function renderAdmin() {
     document.getElementById("aTag").value = a.tags || "";
     document.getElementById("aGambar").value = a.image_url || "";
     // [BARU] Load galeri saat edit
-    loadGaleriEdit(a.image_urls);
+    loadGaleriEdit(a.image_urls, a.image_captions);
     const s = document.getElementById("aStatus"); if (s) s.value = a.is_published ? "terbit" : "draft";
     const t = document.getElementById("aTanggal"); if (t) t.value = a.publish_date ? String(a.publish_date).slice(0, 10) : "";
     const pv = document.getElementById("fotoPreview");
