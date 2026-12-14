@@ -32,6 +32,11 @@
   </nav>
 </header>
 <div class="breaking"><strong>BREAKING</strong><div class="ticker"><span id="tickerTeks"></span></div></div>
+
+<!-- [FITUR: BANNER] Slot Atas — setelah ticker breaking, sebelum konten utama -->
+<div class="banner-slot" id="banner-atas" data-slot="atas"></div>
+<!-- [FITUR: BANNER] AKHIR Slot Atas -->
+
 <main id="konten">
   <section id="beranda" class="hero">
     <article class="hero-main" id="heroUtama">
@@ -53,6 +58,11 @@
     <div class="card-grid" id="beritaGrid"></div>
     <p class="empty" id="beritaEmpty" hidden>Tidak ada artikel untuk kategori / kata kunci ini.</p>
   </section>
+
+  <!-- [FITUR: BANNER] Slot Tengah — setelah section berita, sebelum kategori pilihan -->
+  <div class="banner-slot" id="banner-tengah" data-slot="tengah"></div>
+  <!-- [FITUR: BANNER] AKHIR Slot Tengah -->
+
   <section class="section section-alt"><div class="dua-kolom">
     <div><p class="kicker">KATEGORI PILIHAN</p><h2>Fokus Kami</h2>
       <div class="kategori-grid">
@@ -146,6 +156,11 @@ document.getElementById('kontakForm').addEventListener('submit', async function(
 });
 </script>   
 </main>
+
+<!-- [FITUR: BANNER] Slot Bawah — setelah konten utama, sebelum footer -->
+<div class="banner-slot" id="banner-bawah" data-slot="bawah"></div>
+<!-- [FITUR: BANNER] AKHIR Slot Bawah -->
+
 <footer><div class="footer-grid"><div><h3>Panrita Insight</h3><p>Melihat Lebih Jauh, Mengungkap Lebih Dalam.<br>Dari Sulawesi untuk Indonesia.</p></div>
 <div><h4>Rubrik</h4><p>Nasional &bull; Sulawesi Insight &bull; Pendidikan &bull; Ekonomi &amp; UMKM &bull; Teknologi &amp; AI &bull; Pemerintahan &bull; Budaya &bull; Opini &bull; Tokoh Inspiratif &bull; Kesehatan &bull; Gaya Hidup</p></div>
 <div><h4>Media</h4><p>Facebook &bull; Instagram &bull; TikTok &bull; YouTube<br><a href="#iklan">Iklan &amp; Kerjasama</a></p></div>
