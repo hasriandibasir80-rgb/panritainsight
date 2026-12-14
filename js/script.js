@@ -70,8 +70,8 @@ async function muatVideo() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/video` +
       `?select=id,title,category,description,video_url,created_at` +
-      `&order=created_at.desc` +
-      `&limit=4`;
+      `&order=created_at.desc`;
+      
 
     const res = await fetch(url, {
       headers: {
