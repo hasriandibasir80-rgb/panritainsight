@@ -133,6 +133,74 @@
 </section>
 <!-- ====== AKHIR SECTION KELOLA VIDEO ====== -->
 
+<!-- ====== [FITUR: BANNER] SECTION KELOLA IKLAN ====== -->
+<section id="bannerSection" style="margin-top:40px;padding-top:20px;border-top:2px solid #e5e7eb">
+  <h2 style="font-size:24px;margin-bottom:16px">Kelola Iklan / Banner</h2>
+  <p class="note">Banner tampil otomatis di beranda & halaman artikel sesuai slot. Foto di-upload ke Cloudinary. ID memakai prefix "bn" agar tidak tabrakan dengan Breaking News.</p>
+  <form id="bannerForm" style="margin-top:20px">
+    <label style="display:block;margin-bottom:12px">
+      <strong>Gambar Banner</strong>
+      <div class="upload-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <input type="file" id="bnFoto" accept="image/*">
+        <span id="bnUploadStatus" style="font-size:13px;color:#6b7280"></span>
+      </div>
+      <img id="bnPreview" alt="Preview banner" style="max-width:100%;max-height:120px;border-radius:8px;margin-top:10px;display:none;border:1px solid #e5e7eb">
+      <input type="text" id="bnImageUrl" placeholder="URL gambar (terisi otomatis saat upload, atau paste manual)" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:10px">
+    </label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px">
+      <label style="display:block">
+        <strong>Slot Posisi</strong>
+        <select id="bnSlot" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+          <option value="atas">atas — beranda, di bawah header</option>
+          <option value="tengah">tengah — beranda, setelah berita</option>
+          <option value="bawah">bawah — beranda, sebelum footer</option>
+          <option value="sidebar">sidebar — halaman artikel, samping</option>
+          <option value="artikel">artikel — halaman artikel, dalam konten</option>
+        </select>
+      </label>
+      <label style="display:block">
+        <strong>Status</strong>
+        <select id="bnAktif" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+          <option value="true">Aktif (tampil)</option>
+          <option value="false">Nonaktif (sembunyi)</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px">
+      <label style="display:block">
+        <strong>Link Tujuan (klik banner)</strong>
+        <input type="url" id="bnLink" placeholder="https://..." style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+      </label>
+      <label style="display:block">
+        <strong>Alt Text (SEO)</strong>
+        <input type="text" id="bnAlt" placeholder="Deskripsi singkat gambar" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px">
+      <label style="display:block">
+        <strong>Urutan</strong>
+        <input type="number" id="bnUrutan" value="0" min="0" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+      </label>
+      <label style="display:block">
+        <strong>Mulai Tayang</strong>
+        <input type="date" id="bnMulai" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+      </label>
+      <label style="display:block">
+        <strong>Berakhir Tayang</strong>
+        <input type="date" id="bnBerakhir" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;margin-top:4px">
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary" style="padding:10px 20px">Simpan Banner</button>
+      <button type="button" id="bannerBaru" class="btn btn-ghost" style="padding:10px 20px">Reset Form</button>
+    </div>
+    <p class="form-msg" id="bannerMsg" style="margin-top:8px"></p>
+  </form>
+  <h3 style="margin-top:32px;margin-bottom:12px">Daftar Banner</h3>
+  <div id="bannerList" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<!-- ====== [FITUR: BANNER] AKHIR SECTION KELOLA IKLAN ====== -->
+
 <p style="margin-top:24px"><a href="../index.html">&larr; Kembali ke Beranda</a></p>
 </main>
 <script type="module" src="../js/admin.js"></script>
