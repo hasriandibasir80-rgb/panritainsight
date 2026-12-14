@@ -334,4 +334,101 @@ async function loadRelated(article) {
   }
 }
 
+// ====== [FITUR: BANNER] TAMPILKAN BANNER DI HALAMAN ARTIKEL ======
+async function muatBannersArtikel() {
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/banners` +
+      `?select=*` +
+      `&aktif=eq.true` +
+      `&order=urutan.asc,created_at.desc`;
+
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!res.ok) {
+      console.warn("Banner artikel: fetch gagal");
+      return;
+    }
+
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    // Filter jadwal tayang di JS
+    const hariIni = new Date();
+    hariIni.setHours(0, 0, 0, 0);
+    const bannersAktif = data.filter(b => {
+      if (b.mulai) {
+        const mulai = new Date(b.mulai);
+        if (mulai > hariIni) return false;
+      }
+      if (b.berakhir) {
+        const berakhir = new Date(b.berakhir);
+        if (berakhir < hariIni) return false;
+      }
+      return true;
+    });
+
+    // Kelompokkan per slot
+    const slotMap = {};
+    bannersAktif.forEach(b => {
+      if (!slotMap[b.slot_position]) slotMap[b.slot_position] = [];
+      slotMap[b.slot_position].push(b);
+    });
+
+    // Render slot sidebar
+    const sidebarContainer = document.getElementById("banner-sidebar");
+    if (sidebarContainer) {
+      const banners = slotMap["sidebar"];
+      if (banners && banners.length > 0) {
+        sidebarContainer.innerHTML = banners.map(b => `
+          <div class="banner-item">
+            <span class="banner-label">Iklan / Sponsored</span>
+            <a href="${esc(b.link_url || '#')}" target="_blank" rel="noopener sponsored">
+              <img src="${esc(b.image_url)}" alt="${esc(b.alt_text || 'Banner iklan')}" loading="lazy">
+            </a>
+          </div>
+        `).join("");
+      } else {
+        sidebarContainer.innerHTML = "";
+      }
+    }
+
+    // Render slot artikel (inject setelah paragraf ke-3)
+    const artikelContainer = document.getElementById("banner-artikel");
+    if (artikelContainer) {
+      const banners = slotMap["artikel"];
+      if (banners && banners.length > 0) {
+        artikelContainer.innerHTML = banners.map(b => `
+          <div class="banner-item">
+            <span class="banner-label">Iklan / Sponsored</span>
+            <a href="${esc(b.link_url || '#')}" target="_blank" rel="noopener sponsored">
+              <img src="${esc(b.image_url)}" alt="${esc(b.alt_text || 'Banner iklan')}" loading="lazy">
+            </a>
+          </div>
+        `).join("");
+
+        // Inject setelah paragraf ke-3 di konten artikel
+        const isiContainer = document.getElementById("isi");
+        if (isiContainer) {
+          const paragraphs = isiContainer.querySelectorAll("p");
+          if (paragraphs.length >= 3) {
+            paragraphs[2].after(artikelContainer);
+          }
+        }
+      } else {
+        artikelContainer.innerHTML = "";
+      }
+    }
+  } catch (e) {
+    console.warn("Banner artikel: error", e);
+  }
+}
+// ====== [FITUR: BANNER] AKHIR ======
+
 loadArticle();
+muatBannersArtikel();
