@@ -32,6 +32,11 @@ let galeriUrls = [];
 let galeriCaptions = [];
 // ====== AKHIR state galeri ======
 
+// ====== [FITUR: BANNER] State untuk banner ======
+let bannerList = [];
+let editBannerId = null;
+// ====== [FITUR: BANNER] AKHIR state banner ======
+
 function slugify(text) {
   return String(text || "").toLowerCase().trim().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s-]/g, "")
@@ -259,6 +264,158 @@ if (videoForm) videoForm.addEventListener("submit", async e => {
 const videoBaruBtn = document.getElementById("videoBaru");
 if (videoBaruBtn) videoBaruBtn.addEventListener("click", resetVideoForm);
 // ====== AKHIR CRUD VIDEO ======
+
+// ====== [FITUR: BANNER] CRUD IKLAN / BANNER ======
+async function muatBannerAdmin() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/banners?select=*&order=slot_position.asc,urutan.asc,created_at.desc`,
+      { headers: authHeaders() }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    bannerList = (await res.json()) || [];
+    renderBannerList();
+  } catch (err) {
+    console.error("Gagal muat banner:", err);
+    const el = document.getElementById("bannerList");
+    if (el) el.innerHTML = "<p>Gagal memuat banner.</p>";
+  }
+}
+
+function renderBannerList() {
+  const listEl = document.getElementById("bannerList");
+  if (!listEl) return;
+  if (!bannerList.length) { listEl.innerHTML = "<p>Belum ada banner.</p>"; return; }
+  listEl.innerHTML = bannerList.map(b => `
+    <div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:8px;background:${b.aktif ? '#f0fdf4' : '#fef2f2'};flex-wrap:wrap">
+      <img src="${esc(b.image_url)}" alt="${esc(b.alt_text || '')}" style="width:120px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;background:#fff">
+      <div style="flex:1;min-width:160px">
+        <strong>Slot: ${esc(b.slot_position)}</strong>
+        <div style="font-size:12px;color:#6b7280;margin-top:4px">
+          ID: ${b.id} • Urutan: ${b.urutan} • ${b.aktif ? '✅ Aktif' : '❌ Nonaktif'}
+          ${b.mulai || b.berakhir ? `<br>Jadwal: ${esc(b.mulai || 'sekarang')} → ${esc(b.berakhir || 'selama-lamanya')}` : ''}
+          ${b.link_url ? `<br>Link: ${esc(b.link_url)}` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" data-edit-bn="${b.id}" style="padding:6px 12px;background:#3b82f6;color:white;border:none;border-radius:4px;cursor:pointer">Edit</button>
+        <button type="button" data-toggle-bn="${b.id}" style="padding:6px 12px;background:${b.aktif ? '#f59e0b' : '#10b981'};color:white;border:none;border-radius:4px;cursor:pointer">${b.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button type="button" data-del-bn="${b.id}" style="padding:6px 12px;background:#ef4444;color:white;border:none;border-radius:4px;cursor:pointer">Hapus</button>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-edit-bn]").forEach(btn => btn.addEventListener("click", () => {
+    const b = bannerList.find(x => String(x.id) === btn.dataset.editBn);
+    if (!b) return;
+    editBannerId = b.id;
+    document.getElementById("bnImageUrl").value = b.image_url || "";
+    document.getElementById("bnSlot").value = b.slot_position || "atas";
+    document.getElementById("bnAktif").value = String(b.aktif);
+    document.getElementById("bnLink").value = b.link_url || "";
+    document.getElementById("bnAlt").value = b.alt_text || "";
+    document.getElementById("bnUrutan").value = b.urutan ?? 0;
+    document.getElementById("bnMulai").value = b.mulai ? String(b.mulai).slice(0,10) : "";
+    document.getElementById("bnBerakhir").value = b.berakhir ? String(b.berakhir).slice(0,10) : "";
+    const pv = document.getElementById("bnPreview");
+    if (pv) { if (b.image_url) { pv.src = b.image_url; pv.style.display = "block"; } else pv.style.display = "none"; }
+    const msg = document.getElementById("bannerMsg");
+    if (msg) msg.textContent = "Mode edit: ubah lalu Simpan.";
+    window.scrollTo({ top: document.getElementById("bannerSection").offsetTop, behavior: "smooth" });
+  }));
+
+  document.querySelectorAll("[data-toggle-bn]").forEach(btn => btn.addEventListener("click", async () => {
+    const b = bannerList.find(x => String(x.id) === btn.dataset.toggleBn);
+    if (!b) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/banners?id=eq.${b.id}`, {
+        method: "PATCH", headers: { ...authHeaders(), Prefer: "return=representation" },
+        body: JSON.stringify({ aktif: !b.aktif })
+      });
+      if (!res.ok) throw new Error("Gagal toggle");
+      await muatBannerAdmin();
+    } catch (err) { alert(err.message); }
+  }));
+
+  document.querySelectorAll("[data-del-bn]").forEach(btn => btn.addEventListener("click", async () => {
+    if (!confirm("Hapus banner ini?")) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/banners?id=eq.${btn.dataset.delBn}`, {
+        method: "DELETE", headers: authHeaders()
+      });
+      if (!res.ok) throw new Error("Gagal hapus");
+      await muatBannerAdmin();
+    } catch (err) { alert(err.message); }
+  }));
+}
+
+function resetBannerForm() {
+  editBannerId = null;
+  const form = document.getElementById("bannerForm");
+  if (form) form.reset();
+  const pv = document.getElementById("bnPreview");
+  if (pv) pv.style.display = "none";
+  const us = document.getElementById("bnUploadStatus");
+  if (us) us.textContent = "";
+  const msg = document.getElementById("bannerMsg");
+  if (msg) msg.textContent = "Mode banner baru.";
+}
+
+// Upload gambar banner ke Cloudinary
+const bnFotoEl = document.getElementById("bnFoto");
+if (bnFotoEl) bnFotoEl.addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const s = document.getElementById("bnUploadStatus");
+  if (file.size > 2 * 1024 * 1024) { if (s) s.textContent = "Maks 2MB."; return; }
+  if (s) s.textContent = "Mengupload...";
+  const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_PRESET);
+  try {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+    const data = await res.json();
+    if (!data.secure_url) throw new Error("Upload gagal");
+    document.getElementById("bnImageUrl").value = data.secure_url;
+    const pv = document.getElementById("bnPreview");
+    if (pv) { pv.src = data.secure_url; pv.style.display = "block"; }
+    if (s) s.textContent = "Upload berhasil";
+  } catch { if (s) s.textContent = "Upload gagal"; }
+});
+
+const bannerBaruBtn = document.getElementById("bannerBaru");
+if (bannerBaruBtn) bannerBaruBtn.addEventListener("click", resetBannerForm);
+
+const bannerForm = document.getElementById("bannerForm");
+if (bannerForm) bannerForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const imageUrl = document.getElementById("bnImageUrl").value.trim();
+  const slot = document.getElementById("bnSlot").value;
+  if (!imageUrl) { document.getElementById("bannerMsg").textContent = "Gambar banner wajib diisi."; return; }
+  if (!slot) { document.getElementById("bannerMsg").textContent = "Slot wajib dipilih."; return; }
+  const payload = {
+    slot_position: slot,
+    image_url: imageUrl,
+    link_url: document.getElementById("bnLink").value.trim() || null,
+    alt_text: document.getElementById("bnAlt").value.trim() || null,
+    aktif: document.getElementById("bnAktif").value === "true",
+    urutan: parseInt(document.getElementById("bnUrutan").value) || 0,
+    mulai: document.getElementById("bnMulai").value || null,
+    berakhir: document.getElementById("bnBerakhir").value || null
+  };
+  try {
+    let res;
+    if (editBannerId) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/banners?id=eq.${editBannerId}`, {
+        method: "PATCH", headers: { ...authHeaders(), Prefer: "return=representation" }, body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/banners`, {
+        method: "POST", headers: { ...authHeaders(), Prefer: "return=representation" }, body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.message || "Gagal simpan"); }
+    document.getElementById("bannerMsg").textContent = "Banner berhasil disimpan.";
+    resetBannerForm(); await muatBannerAdmin();
+  } catch (err) { document.getElementById("bannerMsg").textContent = err.message; }
+});
+// ====== [FITUR: BANNER] AKHIR CRUD IKLAN ======
 
 // ====== [BARU] GALERI GAMBAR MULTI-UPLOAD ======
 function renderGaleriPreview() {
@@ -556,7 +713,7 @@ if (loginForm) loginForm.addEventListener("submit", async e => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error_description || data.msg || "Login gagal");
     simpanSession(data);
-    await muatDariSupabase(); renderAdmin(); muatBreakingAdmin(); muatVideoAdmin();
+    await muatDariSupabase(); renderAdmin(); muatBreakingAdmin(); muatVideoAdmin(); muatBannerAdmin();
   } catch (err) { if (msgEl) msgEl.textContent = err.message; }
 });
 
@@ -565,5 +722,5 @@ if (logoutBtn) logoutBtn.addEventListener("click", () => simpanSession(null));
 
 (async () => {
   await muatDariSupabase();
-  if (session) { renderAdmin(); muatBreakingAdmin(); muatVideoAdmin(); }
+  if (session) { renderAdmin(); muatBreakingAdmin(); muatVideoAdmin(); muatBannerAdmin(); }
 })();
