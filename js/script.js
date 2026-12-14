@@ -118,6 +118,77 @@ async function muatVideo() {
 }
 // ====== AKHIR FUNGSI VIDEO ======
 
+// ====== [FITUR: BANNER] TAMPILKAN BANNER DI BERANDA ======
+async function muatBanners() {
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/banners` +
+      `?select=*` +
+      `&aktif=eq.true` +
+      `&order=urutan.asc,created_at.desc`;
+
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!res.ok) {
+      console.warn("Banner: fetch gagal");
+      return;
+    }
+
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    // Filter jadwal tayang di JS
+    const hariIni = new Date();
+    hariIni.setHours(0, 0, 0, 0);
+    const bannersAktif = data.filter(b => {
+      if (b.mulai) {
+        const mulai = new Date(b.mulai);
+        if (mulai > hariIni) return false;
+      }
+      if (b.berakhir) {
+        const berakhir = new Date(b.berakhir);
+        if (berakhir < hariIni) return false;
+      }
+      return true;
+    });
+
+    // Kelompokkan per slot
+    const slotMap = {};
+    bannersAktif.forEach(b => {
+      if (!slotMap[b.slot_position]) slotMap[b.slot_position] = [];
+      slotMap[b.slot_position].push(b);
+    });
+
+    // Render per slot
+    const slots = ["atas", "tengah", "bawah"];
+    slots.forEach(slot => {
+      const container = document.getElementById(`banner-${slot}`);
+      if (!container) return;
+      const banners = slotMap[slot];
+      if (!banners || banners.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = banners.map(b => `
+        <div class="banner-item">
+          <span class="banner-label">Iklan / Sponsored</span>
+          <a href="${esc(b.link_url || '#')}" target="_blank" rel="noopener sponsored">
+            <img src="${esc(b.image_url)}" alt="${esc(b.alt_text || 'Banner iklan')}" loading="lazy">
+          </a>
+        </div>
+      `).join("");
+    });
+  } catch (e) {
+    console.warn("Banner: error", e);
+  }
+}
+// ====== [FITUR: BANNER] AKHIR ======
+
 async function muatDariSupabase(){
   statusMuat = "loading";
   renderBerita();
@@ -265,5 +336,6 @@ function renderSemua(){
   renderTokoh();
   muatBreakingNews();
   muatVideo();
+  muatBanners();
 }
 (async ()=>{ await muatDariSupabase(); renderSemua(); })();
