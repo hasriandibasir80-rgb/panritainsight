@@ -54,13 +54,20 @@ function authHeaders() {
   return headers;
 }
 
+// [EDIT 1: KEAMANAN] tampilkanPanel kini mengontrol container induk
+// #loginOnly (form login) & #adminPanel (SEMUA section: artikel, breaking,
+// video, banner). Sekali ubah, semua panel admin otomatis muncul/sembunyi.
 function tampilkanPanel() {
-  document.getElementById("loginSection").hidden = true;
-  document.getElementById("panelSection").hidden = false;
+  const loginOnly = document.getElementById("loginOnly");
+  const adminPanel = document.getElementById("adminPanel");
+  if (loginOnly) loginOnly.hidden = true;
+  if (adminPanel) adminPanel.hidden = false;
 }
 function tampilkanLogin() {
-  document.getElementById("loginSection").hidden = false;
-  document.getElementById("panelSection").hidden = true;
+  const loginOnly = document.getElementById("loginOnly");
+  const adminPanel = document.getElementById("adminPanel");
+  if (loginOnly) loginOnly.hidden = false;
+  if (adminPanel) adminPanel.hidden = true;
 }
 function simpanSession(data) {
   session = data;
