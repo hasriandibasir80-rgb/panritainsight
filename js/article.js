@@ -277,6 +277,9 @@ function renderArticle(a) {
 
   updateSEO(a);
   setupShareButtons(a);
+  // [EDIT 1: FIX TIMING] panggil banner SETELAH isi artikel ter-render,
+  // supaya #isi sudah penuh & inject "di tengah" berhasil
+  muatBannersArtikel();
 }
 
 function updateSEO(a) {
@@ -358,18 +361,14 @@ async function muatBannersArtikel() {
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) return;
 
-    // Filter jadwal tayang di JS
-    const hariIni = new Date();
-    hariIni.setHours(0, 0, 0, 0);
+    // [EDIT 3: FIX TIMEZONE] Bandingkan sebagai teks tanggal lokal, bukan Date (UTC)
+    const tanggalLokalStr = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const hariIniStr = tanggalLokalStr(new Date());
     const bannersAktif = data.filter(b => {
-      if (b.mulai) {
-        const mulai = new Date(b.mulai);
-        if (mulai > hariIni) return false;
-      }
-      if (b.berakhir) {
-        const berakhir = new Date(b.berakhir);
-        if (berakhir < hariIni) return false;
-      }
+      const mulai = b.mulai ? String(b.mulai).slice(0,10) : null;
+      const berakhir = b.berakhir ? String(b.berakhir).slice(0,10) : null;
+      if (mulai && mulai > hariIniStr) return false;
+      if (berakhir && berakhir < hariIniStr) return false;
       return true;
     });
 
@@ -431,4 +430,5 @@ async function muatBannersArtikel() {
 // ====== [FITUR: BANNER] AKHIR ======
 
 loadArticle();
-muatBannersArtikel();
+// [EDIT 2: FIX TIMING] muatBannersArtikel() dipindah ke dalam renderArticle()
+// agar #isi sudah terisi saat banner di-inject ke tengah konten
