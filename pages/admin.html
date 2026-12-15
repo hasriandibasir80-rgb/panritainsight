@@ -13,7 +13,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
-<style>.brand-logo{height:66px;width:auto;display:block;border-radius:8px}.brand{gap:12px}@media(max-width:560px){.brand-logo{height:52px}}</style>
+<style>
+.brand-logo{height:66px;width:auto;display:block;border-radius:8px}
+.brand{gap:12px}
+@media(max-width:560px){.brand-logo{height:52px}}
+
+/* [EDIT 4: CSS LOGIN ONLY] Styling untuk container login */
+#loginOnly {
+  max-width: 400px;
+  margin: 40px auto;
+  padding: 20px;
+}
+#loginOnly h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #1e3a5f;
+}
+#loginOnly form label {
+  display: block;
+  margin-bottom: 16px;
+}
+#loginOnly form input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+#loginOnly form button {
+  width: 100%;
+  padding: 12px;
+  background: #1e3a5f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#loginOnly form button:hover {
+  background: #2c5282;
+}
+</style>
 </head>
 <body>
 <header class="masthead"><div class="masthead-inner">
@@ -22,10 +64,17 @@
 <main style="max-width:900px;margin:0 auto;padding:24px 20px">
 <h1 style="font-size:28px">Panel Redaksi</h1>
 <p class="note">Hanya editor; Authentication &gt; Users. Tanpa login, artikel tidak bisa diubah.</p>
+
+<!-- [EDIT 1: LOGIN ONLY] Container yang hanya tampil sebelum login -->
+<div id="loginOnly">
 <section id="loginSection"><h2>Login Editor</h2>
 <form id="loginForm"><label>Email Editor <input type="email" id="loginEmail" required></label><label>Password <input type="password" id="loginPassword" required></label><button class="btn btn-primary" type="submit">Masuk</button><p class="form-msg" id="loginMsg"></p></form>
 <p class="note">Lupa password? Atur ulang di Supabase &gt; Authentication &gt; Users &gt; pilih akun &gt; Reset password.</p></section>
-<section id="panelSection" hidden>
+</div>
+
+<!-- [EDIT 2: ADMIN PANEL] Container yang hanya tampil setelah login -->
+<div id="adminPanel" hidden>
+<section id="panelSection">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Kelola Artikel</h2><button class="btn btn-ghost" id="logoutBtn" type="button">Keluar</button></div>
 <div class="stat-grid"><div><strong id="statTotal">0</strong><span>Total Artikel</span></div><div><strong id="statDraft">0</strong><span>Draft</span></div><div><strong id="statJadwal">0</strong><span>Terjadwal</span></div><div><strong id="statPembaca">-</strong><span>Supabase</span></div></div>
 <form id="adminForm"><label>Judul <input id="aJudul" required></label><label>Kategori <select id="aKategori"><option value="nasional">Nasional</option><option value="sulawesi">Sulawesi Insight</option><option value="pendidikan">Pendidikan</option><option value="ekonomi">Ekonomi &amp; UMKM</option><option value="teknologi">Teknologi &amp; AI</option><option value="pemerintahan">Pemerintahan</option><option value="budaya">Budaya</option><option value="opini">Opini</option><option value="tokoh">Tokoh Inspiratif</option><option value="kesehatan">Kesehatan</option><option value="olahraga">Olah Raga</option></select></label><label>Penulis <input id="aPenulis" value="Redaksi Panrita Insight"></label><label>Status <select id="aStatus"><option value="terbit">Terbit</option><option value="draft">Draft</option><option value="jadwal">Jadwalkan</option></select></label><label>Tanggal Terbit <input type="date" id="aTanggal"></label>
@@ -200,6 +249,8 @@
   <div id="bannerList" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 <!-- ====== [FITUR: BANNER] AKHIR SECTION KELOLA IKLAN ====== -->
+</div>
+<!-- [EDIT 2: AKHIR ADMIN PANEL] -->
 
 <p style="margin-top:24px"><a href="../index.html">&larr; Kembali ke Beranda</a></p>
 </main>
