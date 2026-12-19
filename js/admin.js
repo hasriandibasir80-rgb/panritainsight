@@ -72,7 +72,45 @@ function simpanSession(data) {
   if (data) { sessionStorage.setItem("panrita_session", JSON.stringify(data)); tampilkanPanel(); }
   else { sessionStorage.removeItem("panrita_session"); tampilkanLogin(); }
 }
+// ====== [FIX 401] Refresh token otomatis ======
+async function ensureSession() {
+  if (!session?.access_token) return false;
+  
+  let expDetik;
+  if (session.expires_at) {
+    expDetik = Number(session.expires_at);
+  } else if (session.expires_in) {
+    if (!session._loginTime) {
+      session._loginTime = Math.floor(Date.now() / 1000);
+      sessionStorage.setItem("panrita_session", JSON.stringify(session));
+    }
+    expDetik = session._loginTime + Number(session.expires_in);
+  } else {
+    expDetik = 0;
+  }
 
+  const now = Math.floor(Date.now() / 1000);
+  const sisa = expDetik - now;
+
+  if (sisa < 300) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      const newSession = await res.json();
+      if (!res.ok) throw new Error(newSession.error_description || 'Gagal refresh token');
+      simpanSession(newSession);
+      return true;
+    } catch (err) {
+      console.error('Gagal refresh session:', err);
+      return false;
+    }
+  }
+  return true;
+}
+// ====== [FIX 401] AKHIR ======
 // ====== [TAHAP 1] Refresh token otomatis sebelum expired ======
 async function ensureSession() {
   if (!session?.access_token) return false;
