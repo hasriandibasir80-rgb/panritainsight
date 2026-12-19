@@ -27,15 +27,14 @@ let breakingList = [];
 let editBreakingId = null;
 let videoList = [];
 let editVideoId = null;
-// ====== [BARU] State untuk galeri gambar ======
 let galeriUrls = [];
 let galeriCaptions = [];
-// ====== AKHIR state galeri ======
-
-// ====== [FITUR: BANNER] State untuk banner ======
 let bannerList = [];
 let editBannerId = null;
-// ====== [FITUR: BANNER] AKHIR state banner ======
+
+// ====== [TAHAP 3] State untuk filter draft ======
+let filterDraft = 'semua';
+// ====== [TAHAP 3] AKHIR ======
 
 function slugify(text) {
   return String(text || "").toLowerCase().trim().normalize("NFD")
@@ -54,26 +53,54 @@ function authHeaders() {
   return headers;
 }
 
-// [EDIT 1: KEAMANAN] tampilkanPanel kini mengontrol container induk
-// #loginOnly (form login) & #adminPanel (SEMUA section: artikel, breaking,
-// video, banner). Sekali ubah, semua panel admin otomatis muncul/sembunyi.
 function tampilkanPanel() {
   const loginOnly = document.getElementById("loginOnly");
   const adminPanel = document.getElementById("adminPanel");
   if (loginOnly) loginOnly.hidden = true;
   if (adminPanel) adminPanel.hidden = false;
 }
+
 function tampilkanLogin() {
   const loginOnly = document.getElementById("loginOnly");
   const adminPanel = document.getElementById("adminPanel");
   if (loginOnly) loginOnly.hidden = false;
   if (adminPanel) adminPanel.hidden = true;
 }
+
 function simpanSession(data) {
   session = data;
   if (data) { sessionStorage.setItem("panrita_session", JSON.stringify(data)); tampilkanPanel(); }
   else { sessionStorage.removeItem("panrita_session"); tampilkanLogin(); }
 }
+
+// ====== [TAHAP 1] Refresh token otomatis sebelum expired ======
+async function ensureSession() {
+  if (!session?.access_token) return false;
+  
+  const exp = session.expires_at; // timestamp detik
+  const now = Math.floor(Date.now() / 1000);
+  const sisa = exp - now;
+  
+  // Kalau token expired dalam 5 menit (300 detik), refresh
+  if (sisa < 300) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      const newSession = await res.json();
+      if (!res.ok) throw new Error(newSession.error_description || 'Gagal refresh token');
+      simpanSession(newSession); // Update session dengan token baru
+      return true;
+    } catch (err) {
+      console.error('Gagal refresh session:', err);
+      return false;
+    }
+  }
+  return true;
+}
+// ====== [TAHAP 1] AKHIR ======
 
 async function muatDariSupabase() {
   try {
@@ -238,6 +265,16 @@ function resetVideoForm() {
 const videoForm = document.getElementById("videoForm");
 if (videoForm) videoForm.addEventListener("submit", async e => {
   e.preventDefault();
+  
+  // ====== [TAHAP 1] Cek session sebelum submit ======
+  const sessionOk = await ensureSession();
+  if (!sessionOk) {
+    document.getElementById("videoMsg").textContent = "Sesi expired. Silakan login ulang.";
+    simpanSession(null);
+    return;
+  }
+  // ====== [TAHAP 1] AKHIR ======
+  
   const judul = document.getElementById("vJudul").value.trim();
   const url = document.getElementById("vUrl").value.trim();
   if (!judul || !url) {
@@ -367,7 +404,6 @@ function resetBannerForm() {
   if (msg) msg.textContent = "Mode banner baru.";
 }
 
-// Upload gambar banner ke Cloudinary
 const bnFotoEl = document.getElementById("bnFoto");
 if (bnFotoEl) bnFotoEl.addEventListener("change", async e => {
   const file = e.target.files[0]; if (!file) return;
@@ -392,6 +428,16 @@ if (bannerBaruBtn) bannerBaruBtn.addEventListener("click", resetBannerForm);
 const bannerForm = document.getElementById("bannerForm");
 if (bannerForm) bannerForm.addEventListener("submit", async e => {
   e.preventDefault();
+  
+  // ====== [TAHAP 1] Cek session sebelum submit ======
+  const sessionOk = await ensureSession();
+  if (!sessionOk) {
+    document.getElementById("bannerMsg").textContent = "Sesi expired. Silakan login ulang.";
+    simpanSession(null);
+    return;
+  }
+  // ====== [TAHAP 1] AKHIR ======
+  
   const imageUrl = document.getElementById("bnImageUrl").value.trim();
   const slot = document.getElementById("bnSlot").value;
   if (!imageUrl) { document.getElementById("bannerMsg").textContent = "Gambar banner wajib diisi."; return; }
@@ -477,20 +523,14 @@ function resetGaleri() {
   if (gEl) gEl.value = "";
 }
 
-// ====== [FIX JSONB] Fungsi ini diperbaiki untuk handle 2 tipe data ======
-// Tipe 1: string JSON (dari hidden input saat form submit)
-// Tipe 2: array JavaScript (dari database JSONB via Supabase REST API)
 function loadGaleriEdit(urlsJson, captionsJson) {
   try {
-    // [FIX JSONB] Cek tipe data sebelum parse
     galeriUrls = urlsJson ? (typeof urlsJson === 'string' ? JSON.parse(urlsJson) : urlsJson) : [];
     if (!Array.isArray(galeriUrls)) galeriUrls = [];
   } catch { galeriUrls = []; }
   try {
-    // [FIX JSONB] Cek tipe data sebelum parse
     let allCaps = captionsJson ? (typeof captionsJson === 'string' ? JSON.parse(captionsJson) : captionsJson) : [];
     if (!Array.isArray(allCaps)) allCaps = [];
-    // Caption ke-0 adalah milik Gambar Utama, jadi galeri mulai dari index 1
     galeriCaptions = allCaps.slice(1);
     const capUtama = document.getElementById("aCaptionUtama");
     if (capUtama) capUtama.value = allCaps[0] || "";
@@ -500,7 +540,7 @@ function loadGaleriEdit(urlsJson, captionsJson) {
   while (galeriCaptions.length < galeriUrls.length) galeriCaptions.push("");
   renderGaleriPreview();
 }
-// ====== AKHIR [FIX JSONB] ======
+// ====== AKHIR GALERI GAMBAR ======
 
 const uploadGaleriBtn = document.getElementById("uploadGaleriBtn");
 const galeriEl = document.getElementById("aGaleri");
@@ -514,7 +554,6 @@ if (uploadGaleriBtn && galeriEl) {
       return;
     }
 
-    // Cek batas 10 gambar
     if (galeriUrls.length + files.length > 10) {
       if (galeriStatus) galeriStatus.textContent = `Maksimal 10 gambar. Sudah ada ${galeriUrls.length}, mau tambah ${files.length}.`;
       return;
@@ -546,7 +585,7 @@ if (uploadGaleriBtn && galeriEl) {
     }
 
     if (galeriStatus) galeriStatus.textContent = `Selesai! ${galeriUrls.length} gambar di galeri.`;
-    galeriEl.value = ""; // Reset input file
+    galeriEl.value = "";
   });
 }
 // ====== AKHIR GALERI GAMBAR ======
@@ -563,10 +602,29 @@ function renderAdmin() {
   const draftEl = document.getElementById("statDraft");
   const listEl = document.getElementById("adminList");
   if (!totalEl || !listEl) return;
+  
   totalEl.textContent = artikel.length;
   if (draftEl) draftEl.textContent = artikel.filter(a => !a.is_published).length;
-  if (!artikel.length) { listEl.innerHTML = "<p>Belum ada artikel.</p>"; return; }
-  listEl.innerHTML = artikel.map(a => `
+  
+  // ====== [TAHAP 3] Update counter di tombol filter ======
+  const countTerbit = artikel.filter(a => a.is_published).length;
+  const countDraft = artikel.filter(a => !a.is_published).length;
+  const btnSemua = document.querySelector('[data-filter="semua"]');
+  const btnTerbit = document.querySelector('[data-filter="terbit"]');
+  const btnDraft = document.querySelector('[data-filter="draft"]');
+  if (btnSemua) btnSemua.textContent = `Semua (${artikel.length})`;
+  if (btnTerbit) btnTerbit.textContent = `Terbit (${countTerbit})`;
+  if (btnDraft) btnDraft.textContent = `Draft (${countDraft})`;
+  // ====== [TAHAP 3] AKHIR ======
+  
+  // ====== [TAHAP 3] Apply filter ======
+  let filtered = artikel;
+  if (filterDraft === 'terbit') filtered = artikel.filter(a => a.is_published);
+  else if (filterDraft === 'draft') filtered = artikel.filter(a => !a.is_published);
+  // ====== [TAHAP 3] AKHIR ======
+  
+  if (!filtered.length) { listEl.innerHTML = "<p>Belum ada artikel.</p>"; return; }
+  listEl.innerHTML = filtered.map(a => `
     <div class="admin-item">
       <div><strong>${esc(a.title)}</strong>
       <small>${esc(LABEL[a.category] || a.category || "-")} • ${a.is_published ? "Terbit" : "Draft"} • ${esc(formatTanggal(a.publish_date || a.created_at))}</small></div>
@@ -575,7 +633,7 @@ function renderAdmin() {
     </div>`).join("");
 
   document.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => {
-    const a = artikel.find(x => String(x.id) === btn.dataset.edit);
+    const a = filtered.find(x => String(x.id) === btn.dataset.edit);
     if (!a) return;
     editId = a.id;
     document.getElementById("aJudul").value = a.title || "";
@@ -585,7 +643,6 @@ function renderAdmin() {
     document.getElementById("aIsi").value = a.content || "";
     document.getElementById("aTag").value = a.tags || "";
     document.getElementById("aGambar").value = a.image_url || "";
-    // [BARU] Load galeri saat edit
     loadGaleriEdit(a.image_urls, a.image_captions);
     const s = document.getElementById("aStatus"); if (s) s.value = a.is_published ? "terbit" : "draft";
     const t = document.getElementById("aTanggal"); if (t) t.value = a.publish_date ? String(a.publish_date).slice(0, 10) : "";
@@ -607,6 +664,21 @@ function renderAdmin() {
   }));
 }
 
+// ====== [TAHAP 3] Handler untuk tombol filter ======
+document.querySelectorAll('.filter-draft button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-draft button').forEach(b => {
+      b.classList.remove('btn-primary');
+      b.classList.add('btn-ghost');
+    });
+    btn.classList.remove('btn-ghost');
+    btn.classList.add('btn-primary');
+    filterDraft = btn.dataset.filter;
+    renderAdmin();
+  });
+});
+// ====== [TAHAP 3] AKHIR ======
+
 function resetFormBaru() {
   editId = null;
   const form = document.getElementById("adminForm"); if (form) form.reset();
@@ -614,7 +686,6 @@ function resetFormBaru() {
   const msg = document.getElementById("adminMsg"); if (msg) msg.textContent = "Mode artikel baru.";
   const up = document.getElementById("uploadStatus"); if (up) up.textContent = "";
   const capU = document.getElementById("aCaptionUtama"); if (capU) capU.value = "";
-  // [BARU] Reset galeri juga
   resetGaleri();
 }
 
@@ -642,15 +713,41 @@ if (adminBaruBtn) adminBaruBtn.addEventListener("click", resetFormBaru);
 const adminForm = document.getElementById("adminForm");
 if (adminForm) adminForm.addEventListener("submit", async e => {
   e.preventDefault();
+  
+  // ====== [TAHAP 1] Cek session sebelum submit ======
+  const sessionOk = await ensureSession();
+  if (!sessionOk) {
+    document.getElementById("adminMsg").textContent = "Sesi expired. Silakan login ulang.";
+    simpanSession(null);
+    return;
+  }
+  // ====== [TAHAP 1] AKHIR ======
+  
   const title = document.getElementById("aJudul").value.trim();
   if (!title) { document.getElementById("adminMsg").textContent = "Judul wajib diisi."; return; }
+  
+  // ====== [TAHAP 2] Validasi kondisional berdasarkan status ======
   const status = document.getElementById("aStatus").value;
+  const ringkasan = document.getElementById("aRingkasan").value.trim();
+  const isi = document.getElementById("aIsi").value.trim();
+  
+  if (status !== "draft") {
+    if (!ringkasan) { 
+      document.getElementById("adminMsg").textContent = "Ringkasan wajib diisi untuk artikel terbit."; 
+      return; 
+    }
+    if (!isi) { 
+      document.getElementById("adminMsg").textContent = "Isi wajib diisi untuk artikel terbit."; 
+      return; 
+    }
+  }
+  // ====== [TAHAP 2] AKHIR ======
+  
   const tglVal = document.getElementById("aTanggal").value;
   const payload = {
     title, slug: slugify(title), category: document.getElementById("aKategori").value,
-    author: document.getElementById("aPenulis").value, excerpt: document.getElementById("aRingkasan").value,
-    content: document.getElementById("aIsi").value, image_url: document.getElementById("aGambar").value || null,
-    // [BARU] Simpan galeri sebagai JSON array
+    author: document.getElementById("aPenulis").value, excerpt: ringkasan,
+    content: isi, image_url: document.getElementById("aGambar").value || null,
     image_urls: document.getElementById("aGaleriUrls").value || "[]",
     image_captions: JSON.stringify([document.getElementById("aCaptionUtama")?.value?.trim() || "", ...galeriCaptions.map(c => (c || "").trim())]),
     tags: document.getElementById("aTag").value, publish_date: tglVal || null,
@@ -677,6 +774,16 @@ if (adminForm) adminForm.addEventListener("submit", async e => {
 const breakingForm = document.getElementById("breakingForm");
 if (breakingForm) breakingForm.addEventListener("submit", async e => {
   e.preventDefault();
+  
+  // ====== [TAHAP 1] Cek session sebelum submit ======
+  const sessionOk = await ensureSession();
+  if (!sessionOk) {
+    document.getElementById("breakingMsg").textContent = "Sesi expired. Silakan login ulang.";
+    simpanSession(null);
+    return;
+  }
+  // ====== [TAHAP 1] AKHIR ======
+  
   const teks = document.getElementById("bTeks").value.trim();
   if (!teks) { document.getElementById("breakingMsg").textContent = "Teks wajib diisi."; return; }
   const payload = {
