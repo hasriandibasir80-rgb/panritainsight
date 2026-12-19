@@ -29,9 +29,7 @@ let videoList = [];
 let editVideoId = null;
 let galeriUrls = [];
 let galeriCaptions = [];
-let bannerList = [];
-let editBannerId = null;
-
+let filterDraft = 'semua';
 // ====== [TAHAP 3] State untuk filter draft ======
 let filterDraft = 'semua';
 // ====== [TAHAP 3] AKHIR ======
