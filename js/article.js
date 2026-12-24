@@ -74,7 +74,7 @@ function incrementView(articleId) {
 }
 // ====== AKHIR Counter Pembaca ======
 
-// ====== [UPDATE] Lightbox untuk Gallery + Caption ======
+// ====== Lightbox untuk Gallery + Caption ======
 function openLightbox(url, caption) {
   const existing = document.getElementById("lightbox");
   if (existing) existing.remove();
@@ -122,35 +122,49 @@ function openLightbox(url, caption) {
 window.openLightbox = openLightbox;
 // ====== AKHIR Lightbox ======
 
-// ====== [B3 MARKER] Render isi artikel dengan marker gambar ======
+// ====== [B3 MARKER v2] Render isi artikel dengan marker gambar ======
+// Versi ini mendeteksi [IMGn] di MANA PUN dalam paragraf (awal/tengah/akhir)
 function renderIsiDenganMarker(content, galleryUrls, allCaptions) {
   const isiArray = Array.isArray(content)
     ? content
     : String(content || "").split(/\n\s*\n/).filter(Boolean);
-  
+
   return isiArray.map(p => {
-    const trimmed = p.trim();
-    const markerMatch = trimmed.match(/^\[IMG(\d+)\]$/);
-    
-    if (markerMatch) {
-      const imgIndex = parseInt(markerMatch[1]) - 1;
-      const url = galleryUrls[imgIndex];
-      const caption = allCaptions[imgIndex + 1] || '';
-      
-      if (url) {
-        return `<figure class="article-inline-image">
-          <img src="${esc(url)}" alt="${esc(caption || `Gambar ${imgIndex + 1}`)}" loading="lazy">
-          ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
-        </figure>`;
-      } else {
-        return `<p class="marker-warning">[Gambar tidak tersedia]</p>`;
-      }
-    } else {
+    // Split paragraf berdasarkan marker [IMGn], angka tertangkap di capture group
+    const parts = p.split(/\[IMG(\d+)\]/);
+
+    // Tidak ada marker sama sekali → render paragraf biasa (artikel lama aman)
+    if (parts.length === 1) {
       return `<p>${esc(p)}</p>`;
     }
+
+    // Ada marker → render campuran teks + gambar
+    let html = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) {
+        // Index genap = potongan teks biasa
+        const teks = parts[i].trim();
+        if (teks) html += `<p>${esc(teks)}</p>`;
+      } else {
+        // Index ganjil = angka gambar (hasil capture group regex)
+        const imgIndex = parseInt(parts[i]) - 1;
+        const url = galleryUrls[imgIndex];
+        const caption = allCaptions[imgIndex + 1] || '';
+
+        if (url) {
+          html += `<figure class="article-inline-image">
+            <img src="${esc(url)}" alt="${esc(caption || `Gambar ${imgIndex + 1}`)}" loading="lazy">
+            ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
+          </figure>`;
+        } else {
+          html += `<p class="marker-warning">[Gambar ${parts[i]} tidak tersedia]</p>`;
+        }
+      }
+    }
+    return html;
   }).join("");
 }
-// ====== [B3 MARKER] AKHIR ======
+// ====== [B3 MARKER v2] AKHIR ======
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("slug");
@@ -284,10 +298,9 @@ function renderArticle(a) {
     galleryContainer.hidden = true;
   }
 
-  // ====== [B3 MARKER] Render isi dengan marker ======
+  // Isi artikel dengan dukungan marker gambar
   const isiContainer = document.getElementById("isi");
   isiContainer.innerHTML = renderIsiDenganMarker(a.content, galleryUrls, allCaptions);
-  // ====== [B3 MARKER] AKHIR ======
 
   const tags = String(a.tags || "").split(",").map(t => t.trim()).filter(Boolean);
   document.getElementById("tags").innerHTML =
@@ -353,6 +366,7 @@ async function loadRelated(article) {
   }
 }
 
+// ====== [FITUR: BANNER] TAMPILKAN BANNER DI HALAMAN ARTIKEL ======
 async function muatBannersArtikel() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/banners` +
@@ -437,5 +451,6 @@ async function muatBannersArtikel() {
     console.warn("Banner artikel: error", e);
   }
 }
+// ====== [FITUR: BANNER] AKHIR ======
 
 loadArticle();
