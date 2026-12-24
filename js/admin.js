@@ -490,6 +490,7 @@ function renderGaleriPreview() {
       if (galeriCaptionsInput) galeriCaptionsInput.value = JSON.stringify(galeriCaptions);
     });
   });
+  renderMarkerButtons(); // [B3 MARKER] Update tombol sisip
 }
 
 function resetGaleri() {
@@ -505,6 +506,7 @@ function resetGaleri() {
   if (gs) gs.textContent = "";
   const gEl = document.getElementById("aGaleri");
   if (gEl) gEl.value = "";
+  renderMarkerButtons(); // [B3 MARKER] Clear tombol sisip
 }
 
 function loadGaleriEdit(urlsJson, captionsJson) {
@@ -523,7 +525,49 @@ function loadGaleriEdit(urlsJson, captionsJson) {
   }
   while (galeriCaptions.length < galeriUrls.length) galeriCaptions.push("");
   renderGaleriPreview();
+  renderMarkerButtons(); // [B3 MARKER] Update tombol sisip saat edit
 }
+
+// ====== [B3 MARKER] Tombol sisip gambar ke isi artikel ======
+function renderMarkerButtons() {
+  const container = document.getElementById("markerButtons");
+  if (!container) return;
+  
+  const label = container.querySelector("span");
+  container.innerHTML = "";
+  if (label) container.appendChild(label);
+  else {
+    const span = document.createElement("span");
+    span.style.cssText = "font-size:13px;color:#6b7280";
+    span.textContent = "Sisipkan gambar galeri ke isi artikel:";
+    container.appendChild(span);
+  }
+  
+  galeriUrls.forEach((url, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `[IMG${i + 1}]`;
+    btn.style.cssText = "padding:4px 10px;background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace";
+    btn.addEventListener("click", () => sisipkanMarker(i + 1));
+    container.appendChild(btn);
+  });
+}
+
+function sisipkanMarker(n) {
+  const textarea = document.getElementById("aIsi");
+  if (!textarea) return;
+  const marker = `[IMG${n}]`;
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const text = textarea.value;
+  const before = text.substring(0, start);
+  const after = text.substring(end);
+  const needsNewline = before.length > 0 && !before.endsWith("\n") ? "\n\n" : (before.endsWith("\n") ? "\n" : "");
+  textarea.value = before + needsNewline + marker + "\n\n" + after;
+  textarea.focus();
+  textarea.selectionStart = textarea.selectionEnd = start + needsNewline.length + marker.length + 2;
+}
+// ====== [B3 MARKER] AKHIR ======
 
 const uploadGaleriBtn = document.getElementById("uploadGaleriBtn");
 const galeriEl = document.getElementById("aGaleri");
