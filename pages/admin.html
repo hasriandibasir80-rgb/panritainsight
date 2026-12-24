@@ -112,7 +112,16 @@
 <input type="hidden" id="aGaleriCaptions" value="[]">  
 <!-- ====== AKHIR GALERI GAMBAR ====== -->
 
-<label>Ringkasan <textarea id="aRingkasan" rows="2"></textarea></label><label>Isi Artikel <textarea id="aIsi" rows="4"></textarea></label><label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
+<label>Ringkasan <textarea id="aRingkasan" rows="2"></textarea></label>
+<!-- ====== [B3 MARKER] Tombol sisip gambar galeri ====== -->
+<div id="markerButtons" style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+  <span style="font-size:13px;color:#6b7280">Sisipkan gambar galeri ke isi artikel:</span>
+  <!-- Tombol dirender dinamis oleh admin.js sesuai jumlah gambar -->
+</div>
+<label>Isi Artikel <textarea id="aIsi" rows="6"></textarea></label>
+<p style="font-size:12px;color:#6b7280;margin-top:4px">💡 Tip: Klik tombol di atas untuk sisipkan <code>[IMG1]</code>, <code>[IMG2]</code>, dst di posisi kursor. Atau ketik manual. Gambar akan tampil di posisi marker saat artikel dibaca.</p>
+<!-- ====== [B3 MARKER] AKHIR ====== -->
+<label>Tag (pisahkan koma) <input id="aTag" placeholder="literasi digital, sulawesi selatan"></label><div class="admin-actions"><button class="btn btn-primary" type="submit">Simpan Artikel</button><button class="btn btn-ghost" type="button" id="adminBaru">Artikel Baru</button></div><p class="form-msg" id="adminMsg"></p></form>
 <h4 style="margin-top:28px">Daftar Artikel</h4><div id="adminList"></div>
 <p class="note">Berita tersimpan di Supabase. Foto tersimpan di Cloudinary. Pengunjung hanya bisa membaca yang status Terbit.</p>
 </section>
