@@ -123,30 +123,24 @@ window.openLightbox = openLightbox;
 // ====== AKHIR Lightbox ======
 
 // ====== [B3 MARKER v2] Render isi artikel dengan marker gambar ======
-// Versi ini mendeteksi [IMGn] di MANA PUN dalam paragraf (awal/tengah/akhir)
 function renderIsiDenganMarker(content, galleryUrls, allCaptions) {
   const isiArray = Array.isArray(content)
     ? content
     : String(content || "").split(/\n\s*\n/).filter(Boolean);
 
   return isiArray.map(p => {
-    // Split paragraf berdasarkan marker [IMGn], angka tertangkap di capture group
     const parts = p.split(/\[IMG(\d+)\]/);
 
-    // Tidak ada marker sama sekali → render paragraf biasa (artikel lama aman)
     if (parts.length === 1) {
       return `<p>${esc(p)}</p>`;
     }
 
-    // Ada marker → render campuran teks + gambar
     let html = '';
     for (let i = 0; i < parts.length; i++) {
       if (i % 2 === 0) {
-        // Index genap = potongan teks biasa
         const teks = parts[i].trim();
         if (teks) html += `<p>${esc(teks)}</p>`;
       } else {
-        // Index ganjil = angka gambar (hasil capture group regex)
         const imgIndex = parseInt(parts[i]) - 1;
         const url = galleryUrls[imgIndex];
         const caption = allCaptions[imgIndex + 1] || '';
@@ -165,6 +159,20 @@ function renderIsiDenganMarker(content, galleryUrls, allCaptions) {
   }).join("");
 }
 // ====== [B3 MARKER v2] AKHIR ======
+
+// ====== [B3 MARKER v3] Deteksi gambar yang sudah dipakai marker ======
+// Fungsi ini scan isi artikel, kumpulkan index gambar yang sudah dipakai
+// supaya galeri bawah tidak menampilkan gambar dobel
+function getUsedMarkerIndexes(content) {
+  const used = new Set();
+  const text = Array.isArray(content) ? content.join('\n\n') : String(content || '');
+  const matches = text.matchAll(/\[IMG(\d+)\]/g);
+  for (const match of matches) {
+    used.add(parseInt(match[1]) - 1); // konversi ke index 0-based
+  }
+  return used;
+}
+// ====== [B3 MARKER v3] AKHIR ======
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("slug");
@@ -274,9 +282,12 @@ function renderArticle(a) {
     galleryUrls = [];
   }
 
+  // ====== [B3 MARKER v3] Filter galeri: skip gambar yang sudah dipakai marker ======
+  const usedIndexes = getUsedMarkerIndexes(a.content);
   let galleryItems = galleryUrls
-    .map((url, i) => ({ url, caption: allCaptions[i + 1] || '' }))
-    .filter(item => item.url !== a.image_url);
+    .map((url, i) => ({ url, caption: allCaptions[i + 1] || '', index: i }))
+    .filter(item => item.url !== a.image_url && !usedIndexes.has(item.index));
+  // ====== [B3 MARKER v3] AKHIR ======
 
   const galleryContainer = document.getElementById("galleryContainer");
   if (galleryContainer && galleryItems.length > 0) {
