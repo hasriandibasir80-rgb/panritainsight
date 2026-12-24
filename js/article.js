@@ -119,9 +119,38 @@ function openLightbox(url, caption) {
 
   document.body.appendChild(lightbox);
 }
-// Supaya onclick di HTML bisa memanggilnya
 window.openLightbox = openLightbox;
 // ====== AKHIR Lightbox ======
+
+// ====== [B3 MARKER] Render isi artikel dengan marker gambar ======
+function renderIsiDenganMarker(content, galleryUrls, allCaptions) {
+  const isiArray = Array.isArray(content)
+    ? content
+    : String(content || "").split(/\n\s*\n/).filter(Boolean);
+  
+  return isiArray.map(p => {
+    const trimmed = p.trim();
+    const markerMatch = trimmed.match(/^\[IMG(\d+)\]$/);
+    
+    if (markerMatch) {
+      const imgIndex = parseInt(markerMatch[1]) - 1;
+      const url = galleryUrls[imgIndex];
+      const caption = allCaptions[imgIndex + 1] || '';
+      
+      if (url) {
+        return `<figure class="article-inline-image">
+          <img src="${esc(url)}" alt="${esc(caption || `Gambar ${imgIndex + 1}`)}" loading="lazy">
+          ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
+        </figure>`;
+      } else {
+        return `<p class="marker-warning">[Gambar tidak tersedia]</p>`;
+      }
+    } else {
+      return `<p>${esc(p)}</p>`;
+    }
+  }).join("");
+}
+// ====== [B3 MARKER] AKHIR ======
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("slug");
@@ -181,7 +210,6 @@ function renderArticle(a) {
   document.getElementById("loading").hidden = true;
   document.getElementById("articleBox").hidden = false;
 
-  // Increment view count
   incrementView(a.id);
 
   document.getElementById("kategori").textContent =
@@ -193,25 +221,21 @@ function renderArticle(a) {
   document.getElementById("judul").textContent =
     a.title;
 
-  // Tampilkan view count di meta
   const viewCount = a.view_count || 0;
   document.getElementById("meta").textContent =
     `Oleh ${a.author || "Redaksi"} • ${formatTanggal(a.publish_date || a.created_at)} • 👁 ${viewCount} pembaca`;
 
-  // Tampilkan view count di elemen terpisah
   const viewEl = document.getElementById("viewCount");
   if (viewEl) {
     viewEl.textContent = `👁 ${viewCount} orang telah membaca artikel ini`;
   }
 
-  // ====== [UPDATE] Baca image_captions ======
   let allCaptions = [];
   try {
     allCaptions = a.image_captions ? JSON.parse(a.image_captions) : [];
     if (!Array.isArray(allCaptions)) allCaptions = [];
   } catch { allCaptions = []; }
 
-  // Gambar utama + caption ke-0
   if (a.image_url) {
     const img = document.getElementById("gambar");
     img.src = a.image_url;
@@ -228,7 +252,6 @@ function renderArticle(a) {
     }
   }
 
-  // ====== [UPDATE] Render Gallery + caption ======
   let galleryUrls = [];
   try {
     galleryUrls = a.image_urls ? JSON.parse(a.image_urls) : [];
@@ -237,7 +260,6 @@ function renderArticle(a) {
     galleryUrls = [];
   }
 
-  // Pasangkan galeri dengan caption-nya (caption galeri mulai dari index 1)
   let galleryItems = galleryUrls
     .map((url, i) => ({ url, caption: allCaptions[i + 1] || '' }))
     .filter(item => item.url !== a.image_url);
@@ -261,24 +283,18 @@ function renderArticle(a) {
   } else if (galleryContainer) {
     galleryContainer.hidden = true;
   }
-  // ====== AKHIR Gallery ======
 
-  // Isi artikel
+  // ====== [B3 MARKER] Render isi dengan marker ======
   const isiContainer = document.getElementById("isi");
-  const isiArray = Array.isArray(a.content)
-    ? a.content
-    : String(a.content || "").split(/\n\s*\n/).filter(Boolean);
-  isiContainer.innerHTML = isiArray.map(p => `<p>${esc(p)}</p>`).join("");
+  isiContainer.innerHTML = renderIsiDenganMarker(a.content, galleryUrls, allCaptions);
+  // ====== [B3 MARKER] AKHIR ======
 
-  // Tags
   const tags = String(a.tags || "").split(",").map(t => t.trim()).filter(Boolean);
   document.getElementById("tags").innerHTML =
     tags.map(tag => `<span class="article-tag">#${esc(tag)}</span>`).join("");
 
   updateSEO(a);
   setupShareButtons(a);
-  // [EDIT 1: FIX TIMING] panggil banner SETELAH isi artikel ter-render,
-  // supaya #isi sudah penuh & inject "di tengah" berhasil
   muatBannersArtikel();
 }
 
@@ -337,7 +353,6 @@ async function loadRelated(article) {
   }
 }
 
-// ====== [FITUR: BANNER] TAMPILKAN BANNER DI HALAMAN ARTIKEL ======
 async function muatBannersArtikel() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/banners` +
@@ -361,7 +376,6 @@ async function muatBannersArtikel() {
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) return;
 
-    // [EDIT 3: FIX TIMEZONE] Bandingkan sebagai teks tanggal lokal, bukan Date (UTC)
     const tanggalLokalStr = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const hariIniStr = tanggalLokalStr(new Date());
     const bannersAktif = data.filter(b => {
@@ -372,14 +386,12 @@ async function muatBannersArtikel() {
       return true;
     });
 
-    // Kelompokkan per slot
     const slotMap = {};
     bannersAktif.forEach(b => {
       if (!slotMap[b.slot_position]) slotMap[b.slot_position] = [];
       slotMap[b.slot_position].push(b);
     });
 
-    // Render slot sidebar
     const sidebarContainer = document.getElementById("banner-sidebar");
     if (sidebarContainer) {
       const banners = slotMap["sidebar"];
@@ -397,7 +409,6 @@ async function muatBannersArtikel() {
       }
     }
 
-    // Render slot artikel (inject setelah paragraf ke-3)
     const artikelContainer = document.getElementById("banner-artikel");
     if (artikelContainer) {
       const banners = slotMap["artikel"];
@@ -411,7 +422,6 @@ async function muatBannersArtikel() {
           </div>
         `).join("");
 
-        // Inject setelah paragraf ke-3 di konten artikel
         const isiContainer = document.getElementById("isi");
         if (isiContainer) {
           const paragraphs = isiContainer.querySelectorAll("p");
@@ -427,8 +437,5 @@ async function muatBannersArtikel() {
     console.warn("Banner artikel: error", e);
   }
 }
-// ====== [FITUR: BANNER] AKHIR ======
 
 loadArticle();
-// [EDIT 2: FIX TIMING] muatBannersArtikel() dipindah ke dalam renderArticle()
-// agar #isi sudah terisi saat banner di-inject ke tengah konten
